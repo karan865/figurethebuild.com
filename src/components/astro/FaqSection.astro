@@ -1,0 +1,104 @@
+---
+import type { FaqItem } from '@/data/routes.ts';
+
+export interface Props {
+  heading?: string;
+  faqs?: readonly FaqItem[];
+}
+
+const { heading = 'Technical Questions & Edge Cases', faqs = [] } = Astro.props;
+---
+
+{
+  faqs.length > 0 && (
+    <section class="section-block faq-section-block" id="faq">
+      <h2>{heading}</h2>
+      <div class="faq-list">
+        {faqs.map((faq) => (
+          <details class="faq-item card" data-faq-item>
+            <summary class="faq-q">{faq.question}</summary>
+            <div class="faq-a" data-faq-answer>
+              <p>{faq.answer}</p>
+            </div>
+          </details>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+<style>
+  .faq-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .faq-item {
+    padding: 0;
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+    transition: transform 0.22s var(--ease-spring), border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .faq-item:hover {
+    border-color: var(--primary);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+  }
+
+  .faq-item[open] {
+    border-color: var(--primary);
+  }
+
+  .faq-q {
+    padding: 1rem 1.2rem;
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: 1rem;
+    color: var(--ink);
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.85rem;
+  }
+
+  .faq-q::-webkit-details-marker {
+    display: none;
+  }
+
+  .faq-q::after {
+    content: '+';
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 999px;
+    background: var(--primary-50);
+    color: var(--primary);
+    font-family: var(--font-mono);
+    font-weight: 700;
+    flex-shrink: 0;
+    transition: background 0.2s ease, color 0.2s ease;
+  }
+
+  .faq-item[open] .faq-q::after {
+    content: '−';
+    background: var(--primary);
+    color: #ffffff;
+  }
+
+  .faq-a {
+    padding: 0 1.2rem 1.05rem;
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .faq-a p {
+    margin: 0.85rem 0 0;
+    font-size: 0.94rem;
+    color: var(--ink-2);
+  }
+</style>

@@ -1,0 +1,86 @@
+---
+import FaqSection from '@/components/astro/FaqSection.astro';
+import ReferenceTable from '@/components/astro/ReferenceTable.astro';
+import WorkedExample from '@/components/astro/WorkedExample.astro';
+import { FillDirtCalculator } from '@/components/islands/FillDirtCalculator.tsx';
+import { getToolBySlug } from '@/data/catalog.ts';
+import { getRoute } from '@/data/routes.ts';
+import ToolLayout from '@/layouts/ToolLayout.astro';
+import { FILL_DIRT_DENSITIES, type FillDirtMaterial } from '@/lib/engines/fill-dirt-engine.ts';
+
+const route = getRoute('/fill-dirt-calculator/');
+const tool = getToolBySlug('fill-dirt-calculator')!;
+const breadcrumbs = [
+  { label: 'Home', href: '/' },
+  { label: 'Calculators', href: '/tools/' },
+  { label: 'Fill Dirt Calculator' },
+];
+
+const formulas = [
+  { label: 'Sloped Grade Volume', expression: 'V_net = Area × [(D₁ + D₂) ÷ 2]' },
+  { label: 'Trapezoid Plan Area', expression: 'Area = Length × [(Width₁ + Width₂) ÷ 2]' },
+  { label: 'Loose Order Volume', expression: 'V_loose = V_net × [1 + (Allowance % ÷ 100)]' },
+  { label: 'Haul Weight', expression: 'Short Tons = (V_loose yd³ × Weight lb/yd³) ÷ 2,000' },
+];
+
+// Rows come straight from the calculator presets so the table can never disagree with the tool.
+const presetIds: readonly FillDirtMaterial[] = ['fill-dry', 'fill-damp', 'clay', 'topsoil'];
+const presetRows = presetIds.map((id) => {
+  const p = FILL_DIRT_DENSITIES[id];
+  return [
+    p.label,
+    `${p.lbPerCuYd.toLocaleString('en-US')} lb/yd³`,
+    `${(p.lbPerCuYd / 2000).toFixed(2)} t`,
+    `${(p.lbPerCuYd / 27).toFixed(1)} lb/ft³`,
+  ];
+});
+---
+
+<ToolLayout
+  route={route}
+  heading="Fill Dirt Calculator: Cubic Yards, Tons & Loads"
+  subtitle="Work out how much dirt you need—fill dirt, topsoil or clay—for level or sloped areas, with a loose-volume allowance, editable weight and an optional truckload count."
+  breadcrumbs={breadcrumbs}
+  methodHeading="Dirt Volume Formulas & Unit Sources"
+  formulas={formulas}
+  sourceIds={['nist-hb44-units']}
+  limitations="Soil weight and how much it shrinks when compacted vary sharply with clay content, moisture and compaction method. Building pads and retaining-wall backfill need geotechnical compaction testing, not planning percentages."
+  relatedSlugs={tool.relatedSlugs}
+>
+  <FillDirtCalculator slot="calculator" client:load />
+
+  <section class="section-block">
+    <h2>Loose vs. Compacted Dirt</h2>
+    <p>
+      Dirt is dug, hauled and sold loose. Once it is spread in thin lifts and compacted it takes up
+      less room, so the loose volume you order has to be larger than the finished volume. How much
+      larger depends on the soil, its moisture and how hard it is compacted. Ask your supplier
+      whether they quote loose (truck-measured) cubic yards, then set the allowance to match—the
+      15% default is only a starting value, not a published factor.
+    </p>
+  </section>
+
+  <ReferenceTable
+    heading="Dirt Weight Presets (Editable Starting Values)"
+    caption="These presets are rough starting values, not figures from a published table. Replace them with the weight per cubic yard on your supplier’s ticket."
+    headers={['Preset', 'Weight per yd³', 'Short Tons per yd³', 'Weight per ft³']}
+    rows={presetRows}
+    numericCols={[1, 2, 3]}
+    footnote="Weight changes only the tons and truckload results; the cubic yards you need do not depend on it."
+  />
+
+  <WorkedExample
+    heading="Sloped Yard Leveling Example (30 × 18 ft)"
+    scenario="Leveling a 30 × 18 ft low area that slopes from 4 inches deep at the upper edge to 10 inches at the lower fence, with the default 15% loose allowance and the 2,000 lb/yd³ dry fill preset."
+    steps={[
+      'Area: 30 ft × 18 ft = 540 ft²',
+      'Mean depth: (4 in + 10 in) ÷ 2 = 7.0 in = 0.5833 ft',
+      'Finished volume: 540 × 0.5833 = 315.0 ft³ = 11.67 yd³',
+      'Add 15% allowance: 11.67 × 1.15 = 13.42 loose yd³ (10.26 m³)',
+      'Haul weight at the preset: 13.42 × 2,000 ÷ 2,000 = 13.42 short tons',
+    ]}
+    resultSummary="13.42 loose yd³ · 13.42 short tons (2 loads if your truck holds 10 yd³)"
+  />
+
+  <FaqSection heading="Fill Dirt & Grading Questions" faqs={route.faqs} />
+</ToolLayout>

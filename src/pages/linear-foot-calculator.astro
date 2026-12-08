@@ -1,0 +1,100 @@
+---
+import FaqSection from '@/components/astro/FaqSection.astro';
+import ReferenceTable from '@/components/astro/ReferenceTable.astro';
+import WorkedExample from '@/components/astro/WorkedExample.astro';
+import { LinearFootCalculator } from '@/components/islands/LinearFootCalculator.tsx';
+import { getToolBySlug } from '@/data/catalog.ts';
+import { getRoute } from '@/data/routes.ts';
+import ToolLayout from '@/layouts/ToolLayout.astro';
+
+const route = getRoute('/linear-foot-calculator/');
+const tool = getToolBySlug('linear-foot-calculator')!;
+const breadcrumbs = [
+  { label: 'Home', href: '/' },
+  { label: 'Calculators', href: '/tools/' },
+  { label: 'Linear Foot Calculator' },
+];
+
+const formulas = [
+  { label: 'Add Up Mixed-Unit Runs', expression: 'Total LF = Σ (Quantity × Length in feet)' },
+  {
+    label: 'Square Feet to Linear Feet',
+    expression: 'LF = Area (ft²) ÷ [(Actual Width in + Gap in) ÷ 12]',
+  },
+  {
+    label: 'Linear Feet to Square Feet',
+    expression: 'Area (ft²) = LF × [(Actual Width in + Gap in) ÷ 12]',
+  },
+];
+
+// NIST PS 20 Table 3 dry dressed widths for nominal 4–12 in lumber.
+const DRESSED_WIDTHS: readonly (readonly [number, number])[] = [
+  [4, 3.5],
+  [6, 5.5],
+  [8, 7.25],
+  [10, 9.25],
+  [12, 11.25],
+];
+const GAP_IN = 0.125;
+const widthRows = DRESSED_WIDTHS.map(([nominal, actual]) => {
+  const lfNoGap = 1200 / actual;
+  const lfGap = 1200 / (actual + GAP_IN);
+  const shortPct = (1 - actual / nominal) * 100;
+  return [
+    `${nominal} in (1×${nominal} / 2×${nominal})`,
+    `${actual} in (${Math.round(actual * 25.4)} mm)`,
+    `${lfNoGap.toFixed(1)} LF`,
+    `${lfGap.toFixed(1)} LF`,
+    `${shortPct.toFixed(1)}%`,
+  ];
+});
+---
+
+<ToolLayout
+  route={route}
+  heading="Linear Foot Calculator: Boards, Trim & Sq Ft to LF"
+  subtitle="Add up board, trim and fence runs in mixed units, or convert square feet to linear feet with actual dressed widths and spacing gaps."
+  breadcrumbs={breadcrumbs}
+  methodHeading="How to Calculate Linear Feet (and from Square Feet)"
+  formulas={formulas}
+  sourceIds={['nist-ps20-lumber', 'nist-hb44-units']}
+  limitations="Stock board counts divide total linear feet by the stock length you pick. Fixed joist spacing or long uninterrupted runs can leave short offcuts you cannot use, so raise the waste % when pieces must land on framing."
+  relatedSlugs={tool.relatedSlugs}
+>
+  <LinearFootCalculator slot="calculator" client:load />
+
+  <WorkedExample
+    heading="100 ft² of 1×6 Boards & a Mixed-Unit Run Sum"
+    scenario="Example 1: cover 100 ft² with nominal 1×6 boards (5.5 in actual, no gap, 0% waste). Example 2: add 3 ft + 24 in + 2 yd."
+    steps={[
+      '1×6 actual width in feet: 5.5 in ÷ 12 = 0.45833 ft',
+      'Linear feet for 100 ft²: 100 ÷ 0.45833 = 218.2 LF (342.9 LF at 3.5 in, 165.5 LF at 7.25 in)',
+      'Using the nominal 6 in instead: 100 ÷ 0.5 = 200 LF, which is 18.2 LF (8.3%) short',
+      'Mixed-unit sum: 3 ft + (24 ÷ 12) ft + (2 × 3) ft = 3 + 2 + 6 = 11.0 LF',
+    ]}
+    resultSummary="100 ft² of 1×6 = 218.2 LF · Mixed-unit sum = 11.0 LF"
+  />
+
+  <ReferenceTable
+    heading="Linear Feet per 100 ft² by Board Width"
+    caption="Actual widths from NIST PS 20 Table 3; linear feet calculated here. Ordering by nominal width instead leaves you about 6–13% short before any cutting waste."
+    headers={['Nominal Width', 'Actual Dressed Width', 'LF per 100 ft² (No Gap)', 'LF per 100 ft² (1/8 in Gap)', 'Short If Nominal Is Used']}
+    rows={widthRows}
+    numericCols={[2, 3, 4]}
+    footnote="Unit conversions: 12 in = 1 ft, 1 yd = 3 ft, 1 m = 3.28084 ft (1 ft = 0.3048 m). Tongue-and-groove flooring and siding cover their face width or exposure, not the full board width, so enter that figure instead."
+  />
+
+  <section class="section-block">
+    <h2>Linear Foot vs. Square Foot vs. Board Foot</h2>
+    <p>
+      <strong>Linear feet</strong> measure length along a board, whatever its width or thickness.
+      <strong>Square feet</strong> measure the surface the boards cover (length × installed width).
+      <strong>Board feet</strong> are a lumber tally unit: NIST PS 20 §2.2 multiplies nominal
+      thickness in inches by nominal width in feet by length in feet. A 10 ft 2×6 is therefore
+      2 × 0.5 × 10 = 10 board feet. Because the tally uses nominal sizes, a board foot is not the
+      same as 144 in³ of actual dressed wood.
+    </p>
+  </section>
+
+  <FaqSection heading="Linear & Lineal Foot Questions" faqs={route.faqs} />
+</ToolLayout>

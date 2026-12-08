@@ -1,0 +1,80 @@
+---
+import FaqSection from '@/components/astro/FaqSection.astro';
+import ReferenceTable from '@/components/astro/ReferenceTable.astro';
+import WorkedExample from '@/components/astro/WorkedExample.astro';
+import { StoneCalculator } from '@/components/islands/StoneCalculator.tsx';
+import { getToolBySlug } from '@/data/catalog.ts';
+import { getRoute } from '@/data/routes.ts';
+import ToolLayout from '@/layouts/ToolLayout.astro';
+
+const route = getRoute('/stone-calculator/');
+const tool = getToolBySlug('stone-calculator')!;
+const breadcrumbs = [
+  { label: 'Home', href: '/' },
+  { label: 'Calculators', href: '/tools/' },
+  { label: 'Stone & Gravel Calculator' },
+];
+
+const formulas = [
+  { label: 'Bulk Volume', expression: 'yd³ = [Area (ft²) × Depth (in ÷ 12) × (1 + Waste%)] ÷ 27' },
+  { label: 'Weight', expression: 'Short Tons = yd³ × Material Weight (tons/yd³, editable)' },
+  { label: 'Coverage per Ton', expression: 'ft² per Ton = Total Area (ft²) ÷ Short Tons' },
+];
+---
+
+<ToolLayout
+  route={route}
+  heading="Stone & Gravel Calculator (Tons & Yards)"
+  subtitle="Estimate gravel, #57 stone, crusher run, pea gravel, river rock and lava rock in short tons, metric tonnes, cubic yards and 50 lb bags."
+  breadcrumbs={breadcrumbs}
+  methodHeading="Gravel Tonnage Formulas & Aggregate Weight Sources"
+  formulas={formulas}
+  sourceIds={['wsdot-pavement-manual', 'nist-hb44-units']}
+  limitations="Aggregate weight changes with the parent rock, grading and moisture. The material presets in this calculator are editable starting values, not quarry data—replace them with the tons per cubic yard on your supplier’s scale ticket."
+  relatedSlugs={tool.relatedSlugs}
+>
+  <StoneCalculator slot="calculator" client:load />
+
+  <ReferenceTable
+    heading="Loose vs. Compacted Gravel Weights (WSDOT Exhibit 620-1)"
+    caption="Dry unit weights from the Washington State DOT Design Manual. Truck measure is the loose material as delivered; compacted is in place on the roadway."
+    headers={['Material', 'Truck Measure (loose)', 'Compacted on Roadway', 'Compacted ÷ Loose']}
+    rows={[
+      ['Crushed surfacing top course', '2,850 lb/yd³ (1.43 t)', '3,700 lb/yd³ (1.85 t)', '1.30'],
+      ['Crushed surfacing base course', '2,950 lb/yd³ (1.48 t)', '3,700 lb/yd³ (1.85 t)', '1.25'],
+      ['Ballast', '3,100 lb/yd³ (1.55 t)', '3,900 lb/yd³ (1.95 t)', '1.26'],
+      ['Permeable ballast', '2,800 lb/yd³ (1.40 t)', 'Not listed', '—'],
+    ]}
+    numericCols={[1, 2, 3]}
+    footnote="WSDOT notes that these are dry weights and need a correction for water content, and adds 10% for waste when material is stockpiled. The last column is calculated here: a compacted base needs 25–30% more loose material than its finished volume suggests."
+  />
+
+  <WorkedExample
+    heading="Crusher Run Pad vs. Lava Rock Bed"
+    scenario="A 20 × 10 ft area (200 ft²) filled 4 inches deep with 0% waste, comparing the calculator’s editable presets: crusher run at 1.50 tons/yd³ and lava rock at 0.61 tons/yd³."
+    steps={[
+      'Volume: 20 ft × 10 ft × (4 ÷ 12) ft = 66.667 ft³ = 2.469 yd³',
+      'Crusher run: 2.469 yd³ × 1.50 tons/yd³ = 3.704 short tons (order 4.0 t)',
+      'Lava rock: 2.469 yd³ × 0.61 tons/yd³ = 1.506 short tons (order 2.0 t)',
+    ]}
+    resultSummary="Same 2.47 yd³ of volume: 3.70 tons of crusher run vs 1.51 tons of lava rock"
+  />
+
+  <section class="section-block">
+    <h2>Depth &amp; Compaction Checks Before You Order</h2>
+    <ul>
+      <li>
+        <strong>Order loose material for a compacted base:</strong> In WSDOT’s table, crushed
+        surfacing base course weighs 2,950 lb/yd³ loose but 3,700 lb/yd³ compacted, so a finished
+        compacted yard takes about 1.25 loose yards. Raise the waste input when you will compact.
+      </li>
+      <li>
+        <strong>Thin layers leave gaps:</strong> The calculator flags depths under 1.5× the preset’s
+        stone size, because a layer that is only one stone thick cannot cover the ground or landscape
+        fabric evenly.
+      </li>
+    </ul>
+  </section>
+
+  <FaqSection heading="Gravel & Stone Ordering Questions" faqs={route.faqs} />
+</ToolLayout>

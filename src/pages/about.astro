@@ -1,0 +1,239 @@
+---
+import fs from 'node:fs';
+import path from 'node:path';
+import {
+  BRAND_NAME,
+  FOUNDER,
+  OWNER_EMAIL,
+  SOURCE_VERIFICATION_MODE,
+} from '@/config/site.ts';
+import { TOOL_CATALOG } from '@/data/catalog.ts';
+import { getRoute } from '@/data/routes.ts';
+import ReadingLayout from '@/layouts/ReadingLayout.astro';
+
+const route = getRoute('/about/');
+const breadcrumbs = [{ label: 'Home', href: '/' }, { label: 'About' }];
+
+const hasFounderPhoto = fs.existsSync(
+  path.resolve(process.cwd(), 'public', 'images', 'founder.webp'),
+);
+
+const toc = [
+  { id: 'founder', label: 'Founder Profile' },
+  { id: 'purpose', label: 'Why These Tools Exist' },
+  { id: 'ai-workflow', label: 'How Pages Are Built' },
+  { id: 'contact', label: 'Contact & Corrections' },
+];
+---
+
+<ReadingLayout
+  route={route}
+  heading={`About ${BRAND_NAME}`}
+  lead={`Deterministic construction, earthwork, masonry, and framing calculators built by ${FOUNDER.name} (${FOUNDER.qualification}).`}
+  breadcrumbs={breadcrumbs}
+  toc={toc}
+>
+  <section id="founder" class="founder-section">
+    <h2>Founder &amp; Scope</h2>
+    <div class="founder-card card card-interactive" style="--hue: #6d28d9">
+      {
+        hasFounderPhoto ? (
+          <img
+            src={FOUNDER.photoPath}
+            alt={`${FOUNDER.name}, ${FOUNDER.role}`}
+            width="112"
+            height="112"
+            loading="eager"
+            class="founder-photo"
+          />
+        ) : (
+          <span class="founder-avatar" aria-hidden="true">
+            KK
+          </span>
+        )
+      }
+      <div>
+        <p class="founder-name">
+          <strong>{FOUNDER.name}</strong> — {FOUNDER.role}
+        </p>
+        <p class="founder-role">{FOUNDER.qualification}</p>
+        <p class="founder-bio">
+          {BRAND_NAME} focuses strictly on {TOOL_CATALOG.length} browser-based construction and
+          material quantity calculators across earthwork, concrete, paving, masonry, steel, and
+          wood framing.
+        </p>
+        {
+          FOUNDER.instagram && (
+            <p class="founder-link">
+              Profile:{' '}
+              <a href={FOUNDER.instagram} target="_blank" rel="noopener noreferrer">
+                Instagram
+              </a>
+            </p>
+          )
+        }
+      </div>
+    </div>
+    <p>
+      {FOUNDER.name} is a software engineer, not a licensed structural PE, general contractor, or
+      geotechnical engineer. Every tool provides preliminary planning math for estimators and
+      builders and should be cross-checked against stamped plans, local building codes, and
+      material supplier yield tickets.
+    </p>
+  </section>
+
+  <section id="purpose">
+    <h2>Why These Calculators Were Built</h2>
+    <div class="purpose-grid">
+      <div class="card card-interactive purpose-item" style="--hue: #2563eb">
+        <span class="icon-tile" aria-hidden="true">
+          <svg width="20" height="20"><use href="/icons/sprite.svg#ui-ruler" /></svg>
+        </span>
+        <div>
+          <h3>Preserve Numbers on Unit Switch</h3>
+          <p>
+            Switching between US Imperial and Metric converts typed measurements mathematically rather
+            than leaving old numbers under new unit labels.
+          </p>
+        </div>
+      </div>
+
+      <div class="card card-interactive purpose-item" style="--hue: #d97706">
+        <span class="icon-tile" aria-hidden="true">
+          <svg width="20" height="20"><use href="/icons/sprite.svg#ui-layers" /></svg>
+        </span>
+        <div>
+          <h3>Real Field Geometry Edge Cases</h3>
+          <p>
+            Solid stair sums, rebar closing bars and 40d splices, roof half-ridge deductions,
+            dressed board widths, and wall corners are built directly into the engines.
+          </p>
+        </div>
+      </div>
+
+      <div class="card card-interactive purpose-item" style="--hue: #059669">
+        <span class="icon-tile" aria-hidden="true">
+          <svg width="20" height="20"><use href="/icons/sprite.svg#ui-bolt" /></svg>
+        </span>
+        <div>
+          <h3>Local Execution, Zero Paywalls</h3>
+          <p>
+            All calculations run strictly in your browser tab using unit-tested TypeScript modules—no
+            account sign-up or server uploads.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="ai-workflow">
+    <h2>How Calculators &amp; Pages Are Built</h2>
+    {
+      SOURCE_VERIFICATION_MODE === 'full-constant-audit' ? (
+        <p>
+          {FOUNDER.name} writes the specification for each calculator. The code, unit tests, and
+          explanatory text are written with AI tools (Google Gemini via Antigravity, and Claude).
+          Before a calculator goes live, {FOUNDER.name} opens every source linked on the page,
+          checks that each constant in the calculator matches it, and reads the final page.
+        </p>
+      ) : (
+        <p>
+          {FOUNDER.name} writes the specification for each calculator. The code, tests, and
+          explanatory text are written with AI tools (Google Gemini via Antigravity, and Claude).{' '}
+          {FOUNDER.name} reads every page; numbers come from the listed sources.
+        </p>
+      )
+    }
+    <p>
+      See our <a href="/editorial-policy/">Editorial &amp; Verification Policy</a> for details on
+      source selection, unit-test gates, and how material corrections are tracked.
+    </p>
+  </section>
+
+  <section id="contact">
+    <h2>Contact &amp; Error Reporting</h2>
+    <p>
+      If you spot a formula edge case, an updated manufacturer datasheet yield, or a unit rounding
+      discrepancy, email <a href={`mailto:${OWNER_EMAIL}`}>{OWNER_EMAIL}</a> or use the bug-report
+      checklist on the <a href="/contact/">Contact page</a>.
+    </p>
+  </section>
+</ReadingLayout>
+
+<style>
+  .founder-card {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.25rem;
+    align-items: center;
+    padding: 1.35rem;
+    margin-block: 0.85rem 1.2rem;
+  }
+
+  .founder-photo {
+    border-radius: var(--radius-lg);
+    object-fit: cover;
+    border: 2px solid var(--border);
+  }
+
+  .founder-avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 84px;
+    height: 84px;
+    border-radius: 22px;
+    background: var(--grad-brand);
+    color: #ffffff;
+    font-family: var(--font-heading);
+    font-weight: 800;
+    font-size: 1.6rem;
+    box-shadow: var(--shadow-cta);
+    flex-shrink: 0;
+  }
+
+  .founder-name {
+    margin-bottom: 0.2rem;
+    color: var(--ink);
+  }
+
+  .founder-role {
+    font-size: 0.9rem;
+    color: var(--primary);
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+  }
+
+  .founder-bio {
+    margin-bottom: 0;
+  }
+
+  .founder-link {
+    margin-top: 0.45rem;
+    margin-bottom: 0;
+  }
+
+  .purpose-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.95rem;
+    margin-block: 0.85rem 1.25rem;
+  }
+
+  .purpose-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.95rem;
+    padding: 1.1rem 1.2rem;
+  }
+
+  .purpose-item h3 {
+    margin: 0 0 0.3rem;
+    font-size: 1rem;
+  }
+
+  .purpose-item p {
+    margin-bottom: 0;
+    font-size: 0.92rem;
+  }
+</style>

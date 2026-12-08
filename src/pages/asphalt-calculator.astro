@@ -1,0 +1,100 @@
+---
+import FaqSection from '@/components/astro/FaqSection.astro';
+import ReferenceTable from '@/components/astro/ReferenceTable.astro';
+import WorkedExample from '@/components/astro/WorkedExample.astro';
+import { AsphaltCalculator } from '@/components/islands/AsphaltCalculator.tsx';
+import { getToolBySlug } from '@/data/catalog.ts';
+import { getRoute } from '@/data/routes.ts';
+import ToolLayout from '@/layouts/ToolLayout.astro';
+import { ASPHALT_MATERIALS } from '@/lib/engines/asphalt-engine.ts';
+
+const route = getRoute('/asphalt-calculator/');
+const tool = getToolBySlug('asphalt-calculator')!;
+const breadcrumbs = [
+  { label: 'Home', href: '/' },
+  { label: 'Calculators', href: '/tools/' },
+  { label: 'Asphalt Calculator' },
+];
+
+const HMA_PCF = ASPHALT_MATERIALS.hma.densityLbPerCuFt; // 148 lb/ft³ (Asphalt Institute)
+
+const formulas = [
+  { label: 'Compacted Volume', expression: 'V (ft³) = Area (ft²) × (Thickness in ÷ 12)' },
+  { label: 'Short Tons', expression: 'Tons = [V (ft³) × Density (lb/ft³)] ÷ 2,000' },
+  {
+    label: 'Tons per Cubic Yard',
+    expression: `${HMA_PCF} lb/ft³ × 27 ft³/yd³ ÷ 2,000 = ${((HMA_PCF * 27) / 2000).toFixed(3)} ≈ ${((HMA_PCF * 27) / 2000).toFixed(1)} tons/yd³`,
+  },
+  { label: 'Binder Weight (optional)', expression: 'Binder Tons = Total Mix Tons × (Binder % ÷ 100)' },
+];
+
+// Coverage table computed from the same default density the calculator uses.
+const depthsIn = [1.5, 2, 3, 4, 6] as const;
+const coverageRows = depthsIn.map((d) => {
+  const lbPerSqFt = (HMA_PCF * d) / 12;
+  return [
+    `${d.toFixed(1)} in (${Math.round(d * 25.4)} mm)`,
+    `${lbPerSqFt.toFixed(2)} lb`,
+    `${(2000 / lbPerSqFt).toFixed(1)} ft²/ton`,
+    `${((1000 * lbPerSqFt) / 2000).toFixed(2)} tons`,
+  ];
+});
+---
+
+<ToolLayout
+  route={route}
+  heading="Asphalt Calculator: Tonnage, Millings & Binder"
+  subtitle="Turn area and compacted thickness into hot mix asphalt tons, overlay lifts, millings (RAP) and optional binder weight, using an editable density."
+  breadcrumbs={breadcrumbs}
+  methodHeading="Asphalt Tonnage Formulas & Density Sources"
+  formulas={formulas}
+  sourceIds={['asphalt-institute-faq', 'fhwa-asphalt-pavement']}
+  limitations="The Asphalt Institute puts the in-place weight of asphalt mixture at 142–148 lb/ft³, and FHWA notes that mixes made with different aggregates can have significantly different densities. Use your plant’s mix-design density when you have it, and confirm base and surface thickness with your paving contractor."
+  relatedSlugs={tool.relatedSlugs}
+>
+  <AsphaltCalculator slot="calculator" client:load />
+
+  <ReferenceTable
+    heading={`HMA Coverage by Compacted Thickness (at ${HMA_PCF} lb/ft³)`}
+    caption="Weight per square foot, area covered per short ton, and tons per 1,000 ft² before edge or taper waste."
+    headers={['Compacted Depth', 'Weight per ft²', 'Coverage per Ton', 'Tons per 1,000 ft²']}
+    rows={coverageRows}
+    numericCols={[1, 2, 3]}
+    footnote={`Calculated from the Asphalt Institute’s ${HMA_PCF} lb/ft³ estimating value. Millings and open-graded mixes weigh less, so they cover more area per ton.`}
+  />
+
+  <WorkedExample
+    heading="Figuring Asphalt for a 50 × 20 ft Driveway"
+    scenario={`A 50 × 20 ft driveway (1,000 ft²) paved 2 inches thick (compacted) with hot mix at ${HMA_PCF} lb/ft³ and no extra waste.`}
+    steps={[
+      'Area: 50 ft × 20 ft = 1,000.0 ft²',
+      'Compacted volume: 1,000 ft² × (2 ÷ 12) ft = 166.667 ft³ (6.173 yd³)',
+      'Weight: 166.667 ft³ × 148 lb/ft³ = 24,666.7 lb',
+      'Short tons: 24,666.7 ÷ 2,000 = 12.333 tons (order suggestion: 12.5 tons)',
+    ]}
+    resultSummary="12.333 short tons (11.19 metric tonnes) · 2.0 tons/yd³"
+  />
+
+  <section class="section-block">
+    <h2>Paving Factors That Change the Plant Ticket</h2>
+    <ul>
+      <li>
+        <strong>Enter compacted thickness:</strong> The Asphalt Institute calls for a compacted lift
+        3 to 4 times the mix’s nominal maximum aggregate size on dense-graded mixes—at least 1-1/2 to
+        2 inches for a 1/2-inch mix—and says static steel-wheeled rollers can properly compact lifts
+        up to 3 inches.
+      </li>
+      <li>
+        <strong>Uncurbed edges spread out:</strong> Tapered edges without curbing use extra mix along
+        the shoulders, so add waste on long driveways.
+      </li>
+      <li>
+        <strong>The base matters as much as the surface:</strong> Asphalt depends on firm,
+        uniform base support; size the gravel base separately with the Stone &amp; Gravel
+        Calculator before paving.
+      </li>
+    </ul>
+  </section>
+
+  <FaqSection heading="Asphalt & Millings Questions" faqs={route.faqs} />
+</ToolLayout>

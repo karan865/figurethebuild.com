@@ -1,0 +1,115 @@
+---
+import FaqSection from '@/components/astro/FaqSection.astro';
+import ReferenceTable from '@/components/astro/ReferenceTable.astro';
+import WorkedExample from '@/components/astro/WorkedExample.astro';
+import { ShingleCalculator } from '@/components/islands/ShingleCalculator.tsx';
+import { getToolBySlug } from '@/data/catalog.ts';
+import { getRoute } from '@/data/routes.ts';
+import ToolLayout from '@/layouts/ToolLayout.astro';
+
+const route = getRoute('/shingle-roof-calculator/');
+const tool = getToolBySlug('shingle-roof-calculator')!;
+const breadcrumbs = [
+  { label: 'Home', href: '/' },
+  { label: 'Calculators', href: '/tools/' },
+  { label: 'Shingle Calculator' },
+];
+
+const formulas = [
+  { label: 'Sloped Roof Area', expression: 'Sloped Area = Footprint × √[1 + (Pitch ÷ 12)²]' },
+  { label: 'Roofing Squares', expression: 'Squares = Sloped Area × (1 + Waste%) ÷ 100 ft²' },
+  {
+    label: 'Shingle Bundles',
+    expression: 'Bundles = ceil(Sloped Area × (1 + Waste%) ÷ ft² per Bundle)',
+  },
+  {
+    label: 'Starter & Ridge Cap',
+    expression: 'Starter = ceil((Eaves + Rakes) ÷ ft per Bundle) · Ridge = ceil((Ridge + Hips) ÷ ft per Bundle)',
+  },
+  {
+    label: 'Underlayment Rolls',
+    expression: 'Rolls = ceil(Area with Waste × Layers ÷ Net ft² per Roll)',
+  },
+];
+
+// Owens Corning TruDefinition Duration: 3 bundles cover 98.4 ft² (see sources below).
+const OC_SQFT_PER_BUNDLE = 98.4 / 3;
+const TABLE_WASTE = 0.1;
+const pitchRows = [3, 4, 5, 6, 7, 8, 9, 10, 12].map((pitch) => {
+  const factor = Math.hypot(1, pitch / 12);
+  const degrees = (Math.atan(pitch / 12) * 180) / Math.PI;
+  const sloped = 1000 * factor;
+  const bundles = Math.ceil((sloped * (1 + TABLE_WASTE)) / OC_SQFT_PER_BUNDLE - 1e-9);
+  return [
+    `${pitch}/12 (${degrees.toFixed(1)}°)`,
+    `${factor.toFixed(4)}×`,
+    `+${((factor - 1) * 100).toFixed(1)}%`,
+    `${Math.round(sloped).toLocaleString('en-US')} ft²`,
+    String(bundles),
+  ];
+});
+---
+
+<ToolLayout
+  route={route}
+  heading="Shingle Calculator: Roof Squares & Bundles"
+  subtitle="Turn a roof footprint and pitch into sloped area, roofing squares and shingle bundles, plus starter strip, ridge cap, underlayment rolls and drip edge."
+  breadcrumbs={breadcrumbs}
+  methodHeading="How to Calculate Roofing Squares & Bundles"
+  formulas={formulas}
+  sourceIds={['owens-corning-duration-specs', 'owens-corning-duration']}
+  limitations="Estimate for asphalt shingle roofs. Bundle coverage changes from one shingle line to the next, so enter the ft² per bundle printed on your wrapper. Starter, ridge-cap and underlayment coverages are editable starting values. Valleys, ice-barrier zones, flashing and ventilation follow the shingle maker’s instructions and your local code."
+  relatedSlugs={tool.relatedSlugs}
+>
+  <ShingleCalculator slot="calculator" client:load />
+
+  <WorkedExample
+    heading="2,000 ft² Footprint Gable Roof at 6/12 Pitch"
+    scenario="2,000 ft² roof footprint at 6/12 pitch with 10% waste, architectural shingles at the Owens Corning Duration coverage (98.4 ft² per 3-bundle square = 32.8 ft² per bundle), 100 ft of eaves, 90 ft of rakes and 50 ft of ridge."
+    steps={[
+      'Pitch factor for 6/12: √(1 + 0.5²) = 1.11803 (+11.8% area)',
+      'Sloped area: 2,000 × 1.11803 = 2,236.1 ft²',
+      'Add 10% waste: 2,236.1 × 1.10 = 2,459.7 ft² (24.60 squares → order 25)',
+      'Shingle bundles at 32.8 ft² each: ceil(2,459.7 ÷ 32.8) = 75 bundles',
+      'Starter on eaves + rakes: ceil(190 ÷ 120.33) = 2 bundles · Ridge cap: ceil(50 ÷ 25) = 2 bundles (editable starting coverages)',
+    ]}
+    resultSummary="2,459.7 ft² with waste (25 squares) → 75 shingle bundles, 2 starter bundles and 2 ridge-cap bundles"
+  />
+
+  <ReferenceTable
+    heading="Shingle Bundles per 1,000 ft² of Footprint by Roof Pitch"
+    caption="Calculated with this tool’s formulas: sloped area from the pitch factor, then 10% waste and 32.8 ft² per bundle (Owens Corning Duration)."
+    headers={['Roof Pitch', 'Pitch Factor', 'Area Added vs. Flat', 'Sloped Area per 1,000 ft²', 'Bundles (+10% Waste)']}
+    rows={pitchRows}
+    numericCols={[1, 2, 3, 4]}
+    footnote="Bundle counts change with the product: a wrapper that covers 33.3 ft² gives 74 bundles for the worked example above instead of 75. Pitches from 2:12 to under 4:12 need the low-slope underlayment described below."
+  />
+
+  <section class="section-block">
+    <h2>Roofing Takeoff Checks Beyond Field Shingles</h2>
+    <ul>
+      <li>
+        <strong>Multiply by the pitch factor, never divide:</strong> a sloped roof always has more
+        surface than its flat footprint, so dividing by the factor would leave you short.
+      </li>
+      <li>
+        <strong>Starter strip on eaves and rakes:</strong> Owens Corning ties the Duration 160 mph
+        wind rating to starter shingles on both the eaves and the rakes, so the tool counts both by
+        default. Choose “Eaves only” if your product’s instructions say otherwise.
+      </li>
+      <li>
+        <strong>Low-slope underlayment:</strong> from 2:12 to under 4:12, the Owens Corning Duration
+        instructions call for two layers of synthetic underlayment or a self-adhered ice &amp; water
+        barrier, and the tool doubles the underlayment count. Below 2:12 those instructions give no
+        shingle method, so the tool shows a warning instead.
+      </li>
+      <li>
+        <strong>Read the wrapper, not a rule of thumb:</strong> a “square” of shingles is not always
+        a full 100 ft². Duration’s 3 bundles cover 98.4 ft², which is why the coverage field accepts
+        any value.
+      </li>
+    </ul>
+  </section>
+
+  <FaqSection heading="Shingle Bundle & Roof Square Questions" faqs={route.faqs} />
+</ToolLayout>

@@ -1,0 +1,51 @@
+---
+import { BRAND_NAME, OWNER_EMAIL } from '@/config/site.ts';
+import { getRoute } from '@/data/routes.ts';
+import ReadingLayout from '@/layouts/ReadingLayout.astro';
+
+const route = getRoute('/terms/');
+const breadcrumbs = [{ label: 'Home', href: '/' }, { label: 'Terms of Use' }];
+---
+
+<ReadingLayout
+  route={route}
+  heading="Terms of Use & Engineering Disclaimer"
+  lead="Preliminary planning estimates only—always verify structural sizing, local building codes, and supplier yields."
+  breadcrumbs={breadcrumbs}
+>
+  <div class="callout callout-warn">
+    <strong>Engineering &amp; Code Notice:</strong> {BRAND_NAME} provides mathematical volume,
+    weight, geometry, and count calculators for preliminary planning only. Outputs do not constitute
+    stamped structural engineering advice, geotechnical analysis, or municipal building code
+    approval.
+  </div>
+
+  <section>
+    <h2>1. Permitted Jobsite &amp; Personal Use</h2>
+    <p>
+      Contractors, estimators, DIY builders, and students may use these browser calculators free of
+      charge for personal or commercial material takeoffs and print job sheets. Automated bulk
+      scraping or mirroring of site HTML or source tables is prohibited.
+    </p>
+  </section>
+
+  <section>
+    <h2>2. Site Variance &amp; Material Ordering Responsibility</h2>
+    <p>
+      Real-world construction quantities depend on subgrade leveling tolerance, excavation over-dig,
+      moisture bulking in sand and soil, quarry rock density differences, concrete formwork
+      deflection, roof valley complexity, and local IRC/IBC span or snow-load requirements. Always
+      confirm final order quantities with your ready-mix plant, quarry scale, or licensed engineer.
+    </p>
+  </section>
+
+  <section>
+    <h2>3. No Warranty</h2>
+    <p>
+      All calculators and reference tables are provided on an “as-is” basis without warranty of
+      fitness for a particular structural purpose. Report any suspected formula bug via{' '}
+      <a href={`mailto:${OWNER_EMAIL}`}>{OWNER_EMAIL}</a> or our{' '}
+      <a href="/contact/">Contact page</a>.
+    </p>
+  </section>
+</ReadingLayout>

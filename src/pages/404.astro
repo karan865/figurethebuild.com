@@ -1,0 +1,57 @@
+---
+import { getRoute } from '@/data/routes.ts';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+
+const route = getRoute('/404.html');
+---
+
+<BaseLayout route={route}>
+  <section class="not-found-wrap blueprint-grid">
+    <div class="container">
+      <div class="card card-interactive not-found-card" style="--hue: #d97706">
+        <p class="code-tag mono">HTTP 404</p>
+        <h1>Page Not Found</h1>
+        <p>
+          The calculator or reference page you requested does not exist at this path. Choose a
+          destination below to continue.
+        </p>
+        <div class="not-found-links">
+          <a href="/" class="btn-cta">Go to Homepage →</a>
+          <a href="/tools/" class="btn-outline">Browse All 12 Calculators</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .not-found-wrap {
+    padding-block: 5.5rem 6rem;
+    margin-bottom: -4.5rem;
+  }
+
+  .not-found-card {
+    max-width: 58ch;
+    margin-inline: auto;
+    padding: 2.25rem;
+  }
+
+  .code-tag {
+    display: inline-block;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    background: var(--amber-soft);
+    border: 1px solid var(--amber-border);
+    color: var(--amber);
+    font-weight: 700;
+    font-size: 0.82rem;
+    margin-bottom: 0.65rem;
+  }
+
+  .not-found-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.35rem;
+  }
+</style>

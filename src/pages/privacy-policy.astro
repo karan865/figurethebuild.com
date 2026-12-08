@@ -1,0 +1,72 @@
+---
+import { ADS_ENABLED, BRAND_NAME, GA_ID, OWNER_EMAIL } from '@/config/site.ts';
+import { getRoute } from '@/data/routes.ts';
+import ReadingLayout from '@/layouts/ReadingLayout.astro';
+
+const route = getRoute('/privacy-policy/');
+const breadcrumbs = [{ label: 'Home', href: '/' }, { label: 'Privacy Policy' }];
+---
+
+<ReadingLayout
+  route={route}
+  heading="Privacy Policy"
+  lead={`How ${BRAND_NAME} handles calculator inputs, browser preferences, and hosting requests.`}
+  breadcrumbs={breadcrumbs}
+>
+  <section>
+    <h2>1. Browser-Only Calculations</h2>
+    <p>
+      {BRAND_NAME} is a static website. All construction calculations run locally in browser memory
+      using client-side TypeScript code. Dimensions, material quantities, and local price quotes
+      typed into calculators are never transmitted to or stored on our servers.
+    </p>
+    <p>
+      If you click <strong>Share Spec</strong>, your current inputs are encoded into the page URL
+      query string locally in your browser so you can bookmark or send that configuration directly.
+    </p>
+  </section>
+
+  <section>
+    <h2>2. Local Browser Storage</h2>
+    <p>
+      We store only lightweight UI preference keys in browser <code>localStorage</code> (such as
+      your light or dark theme selection under <code>fg-theme</code>). You can clear this anytime
+      through your browser site-data settings.
+    </p>
+  </section>
+
+  <section>
+    <h2>3. Analytics &amp; Advertising</h2>
+    {
+      !GA_ID && !ADS_ENABLED ? (
+        <p>
+          No third-party analytics trackers or advertising scripts are loaded on this site at this
+          time. Static hosting edge infrastructure (Cloudflare) processes standard HTTP request logs
+          for security, DDoS mitigation, and routing integrity.
+        </p>
+      ) : (
+        <p>
+          Aggregate traffic measurement or advertising tags configured in site settings may set
+          standard measurement cookies subject to your regional browser consent controls.
+        </p>
+      )
+    }
+  </section>
+
+  <section>
+    <h2>4. External Source Links</h2>
+    <p>
+      Tool pages link to external public technical references (such as NIST, FHWA, QUIKRETE, BIA,
+      and Owens Corning). Clicking external links is governed by each third-party organization’s own privacy
+      policy.
+    </p>
+  </section>
+
+  <section>
+    <h2>5. Privacy Questions</h2>
+    <p>
+      Questions about this policy can be sent to{' '}
+      <a href={`mailto:${OWNER_EMAIL}`}>{OWNER_EMAIL}</a>.
+    </p>
+  </section>
+</ReadingLayout>

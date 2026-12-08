@@ -1,0 +1,100 @@
+---
+import FaqSection from '@/components/astro/FaqSection.astro';
+import ReferenceTable from '@/components/astro/ReferenceTable.astro';
+import WorkedExample from '@/components/astro/WorkedExample.astro';
+import { ConcreteCalculator } from '@/components/islands/ConcreteCalculator.tsx';
+import { getToolBySlug } from '@/data/catalog.ts';
+import { getRoute } from '@/data/routes.ts';
+import ToolLayout from '@/layouts/ToolLayout.astro';
+
+const route = getRoute('/concrete-calculator/');
+const tool = getToolBySlug('concrete-calculator')!;
+const breadcrumbs = [
+  { label: 'Home', href: '/' },
+  { label: 'Calculators', href: '/tools/' },
+  { label: 'Concrete Calculator' },
+];
+
+const formulas = [
+  { label: 'Slab / Footing Volume', expression: 'V = Length × Width × Thickness' },
+  { label: 'Round Column / Sonotube', expression: 'V = π × (Diameter / 2)² × Height' },
+  {
+    label: 'Solid Concrete Stairs',
+    expression: 'V = Width × Tread × Riser × [n(n + 1) / 2] + Platform',
+  },
+  {
+    label: 'Ready-Mix & Bags',
+    expression: 'yd³ = ft³ ÷ 27 · 80 lb bags = ceil(ft³ ÷ 0.60)',
+  },
+  { label: 'Weight (editable density)', expression: 'lb = ft³ × 150 lb/ft³ default' },
+];
+---
+
+<ToolLayout
+  route={route}
+  heading="Concrete Slab Calculator: Cubic Yards & Bags"
+  subtitle="Work out cubic yards, cubic meters and 40/50/60/80 lb or metric bag counts for slabs, footings, round columns, curbs and solid stairs."
+  breadcrumbs={breadcrumbs}
+  methodHeading="How Much Concrete You Need: Formulas & Sources"
+  formulas={formulas}
+  sourceIds={['quikrete-1101', 'fhwa-concrete-density']}
+  limitations="Planning volume and bag estimator only. Slab depth, footing width, vapor barriers, joint spacing, and reinforcement follow local building codes and geotechnical soil bearing limits."
+  relatedSlugs={tool.relatedSlugs}
+>
+  <ConcreteCalculator slot="calculator" client:load />
+
+  <WorkedExample
+    heading="12 × 10 ft Patio Slab & 3-Step Stair Pour"
+    scenario="Example 1 (Slab): 12 ft × 10 ft patio at 4 in thickness with 10% over-excavation waste. Example 2 (Stairs): 3 solid steps, 4 ft wide, 7 in riser, 11 in tread."
+    steps={[
+      'Slab net volume: 12 ft × 10 ft × (4 ÷ 12) ft = 40.0 ft³',
+      'Add 10% subgrade waste: 40.0 × 1.10 = 44.0 ft³ = 1.63 yd³ (1.25 m³)',
+      'Bag equivalents (QUIKRETE #1101): ceil(44 ÷ 0.60) = 74 (80 lb) | ceil(44 ÷ 0.45) = 98 (60 lb)',
+      'Estimated slab weight at the 150 lb/ft³ default: 44.0 × 150 = 6,600 lb',
+      'Solid stairs (0% waste): 4 ft × (11/12) × (7/12) × [3 × 4 ÷ 2] = 12.83 ft³',
+    ]}
+    resultSummary="Slab: 1.63 yd³ (order 1.75 yd³) or 74 eighty-pound bags · Stairs: 12.83 ft³"
+  />
+
+  <ReferenceTable
+    heading="Pre-Mix Bag Yields per Cubic Yard (QUIKRETE No. 1101)"
+    caption="Standard pre-blended concrete bag yields used in this tool’s bag conversion step."
+    headers={['Bag Weight', 'Yield per Bag (ft³)', 'Bags per 1 yd³ (27 ft³)', 'Bags per 100 ft² @ 4 in (33.3 ft³)']}
+    rows={[
+      ['40 lb (18.1 kg)', '0.30 ft³', '90 bags', '112 bags'],
+      ['50 lb (22.7 kg)', '0.375 ft³', '72 bags', '89 bags'],
+      ['60 lb (27.2 kg)', '0.45 ft³', '60 bags', '75 bags'],
+      ['80 lb (36.3 kg)', '0.60 ft³', '45 bags', '56 bags'],
+    ]}
+    numericCols={[1, 2, 3]}
+    footnote="Source: QUIKRETE Technical Datasheet No. 1101. Metric bag yields vary by brand—enter your local bag’s m³ yield directly in Metric Bag Spec mode."
+  />
+
+  <section class="section-block">
+    <h2>Pouring Checks That Prevent Short Concrete Orders</h2>
+    <ul>
+      <li>
+        <strong>Subgrade pockets steal 4-inch slab volume:</strong> A gravel base dipping just
+        1/2 inch low across a 20 × 20 ft garage adds roughly 0.62 yd³ of extra concrete, so check
+        grade elevations before finalizing waste %.
+      </li>
+      <li>
+        <strong>Footing and pier sizing belongs to code:</strong> Footing frost depth and
+        bearing width depend on regional frost lines and structural loads—verify dimensions with
+        your inspector before pouring.
+      </li>
+      <li>
+        <strong>Ask about short-load fees:</strong> some ready-mix plants charge extra below a
+        minimum load, so ask dispatch for their minimum before choosing between a truck and bagged
+        pallets.
+      </li>
+      <li>
+        <strong>Fill each section to full depth:</strong> QUIKRETE’s No. 1101 data sheet warns
+        against partial-depth fills, which can lead to cold joints, so have enough bags and help on
+        site before you start mixing.
+      </li>
+    </ul>
+  </section>
+
+  <FaqSection heading="Concrete Ordering & Stair Questions" faqs={route.faqs} />
+</ToolLayout>

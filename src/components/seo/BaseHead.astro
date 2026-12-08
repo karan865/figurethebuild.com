@@ -1,0 +1,215 @@
+---
+import fs from 'node:fs';
+import path from 'node:path';
+import {
+  BRAND_NAME,
+  FOUNDER,
+  OWNER_EMAIL,
+  SITE_URL,
+  canonicalUrl,
+} from '@/config/site.ts';
+import { TOOL_CATALOG } from '@/data/catalog.ts';
+import type { RouteMeta } from '@/data/routes.ts';
+import JsonLd from './JsonLd.astro';
+
+export interface BreadcrumbItem {
+  label: string;
+  href?: string;
+}
+
+export interface Props {
+  route: RouteMeta;
+  breadcrumbs?: readonly BreadcrumbItem[];
+}
+
+const { route, breadcrumbs = [] } = Astro.props;
+
+const baseUrl = SITE_URL.replace(/\/+$/, '');
+const orgId = `${baseUrl}/#organization`;
+const founderId = `${baseUrl}/#founder`;
+const pageCanonical = route.indexable ? canonicalUrl(route.path) : undefined;
+
+const founderPhotoAbs = path.resolve(process.cwd(), 'public', 'images', 'founder.webp');
+const hasFounderPhoto = fs.existsSync(founderPhotoAbs);
+
+const personSchema: Record<string, unknown> = {
+  '@type': 'Person',
+  '@id': founderId,
+  name: FOUNDER.name,
+  jobTitle: FOUNDER.qualification,
+  url: `${baseUrl}/about/`,
+};
+if (FOUNDER.instagram) {
+  personSchema.sameAs = [FOUNDER.instagram];
+}
+if (hasFounderPhoto) {
+  personSchema.image = `${baseUrl}${FOUNDER.photoPath}`;
+}
+
+const orgSchema: Record<string, unknown> = {
+  '@type': 'Organization',
+  '@id': orgId,
+  name: BRAND_NAME,
+  url: `${baseUrl}/`,
+  email: OWNER_EMAIL,
+  founder: { '@id': founderId },
+};
+
+const graph: Record<string, unknown>[] = [];
+
+if (route.indexable && pageCanonical) {
+  graph.push(orgSchema, personSchema);
+
+  if (route.type === 'home') {
+    graph.push({
+      '@type': 'WebSite',
+      '@id': `${baseUrl}/#website`,
+      name: BRAND_NAME,
+      url: `${baseUrl}/`,
+      publisher: { '@id': orgId },
+    });
+  } else if (route.type === 'directory') {
+    graph.push({
+      '@type': 'CollectionPage',
+      '@id': `${pageCanonical}#webpage`,
+      url: pageCanonical,
+      name: route.title,
+      description: route.description,
+      datePublished: route.published,
+      dateModified: route.updated,
+      isPartOf: { '@id': `${baseUrl}/#website` },
+      mainEntity: {
+        '@type': 'ItemList',
+        itemListElement: TOOL_CATALOG.map((tool, index) => ({
+          '@type': 'ListItem',
+          position: index + 1,
+          name: tool.name,
+          url: canonicalUrl(tool.path),
+        })),
+      },
+    });
+  } else if (route.type === 'tool') {
+    graph.push({
+      '@type': 'WebApplication',
+      '@id': `${pageCanonical}#app`,
+      name:
+        TOOL_CATALOG.find((tool) => tool.path === route.path)?.name ??
+        route.title.split(' — ')[0],
+      url: pageCanonical,
+      description: route.description,
+      applicationCategory: 'UtilityApplication',
+      operatingSystem: 'Any (Web Browser)',
+      browserRequirements: 'Requires JavaScript',
+      offers: {
+        '@type': 'Offer',
+        price: '0',
+        priceCurrency: 'USD',
+      },
+      datePublished: route.published,
+      dateModified: route.updated,
+      author: { '@id': founderId },
+      publisher: { '@id': orgId },
+    });
+  } else if (route.path === '/about/') {
+    graph.push({
+      '@type': 'AboutPage',
+      '@id': `${pageCanonical}#webpage`,
+      url: pageCanonical,
+      name: route.title,
+      description: route.description,
+      datePublished: route.published,
+      dateModified: route.updated,
+      mainEntity: { '@id': founderId },
+    });
+  } else if (route.path === '/contact/') {
+    graph.push({
+      '@type': 'ContactPage',
+      '@id': `${pageCanonical}#webpage`,
+      url: pageCanonical,
+      name: route.title,
+      description: route.description,
+      datePublished: route.published,
+      dateModified: route.updated,
+      mainEntity: { '@id': orgId },
+    });
+  } else {
+    graph.push({
+      '@type': 'WebPage',
+      '@id': `${pageCanonical}#webpage`,
+      url: pageCanonical,
+      name: route.title,
+      description: route.description,
+      datePublished: route.published,
+      dateModified: route.updated,
+      publisher: { '@id': orgId },
+    });
+  }
+
+  if (breadcrumbs.length > 0) {
+    graph.push({
+      '@type': 'BreadcrumbList',
+      itemListElement: breadcrumbs.map((crumb, idx) => ({
+        '@type': 'ListItem',
+        position: idx + 1,
+        name: crumb.label,
+        item: crumb.href ? canonicalUrl(crumb.href) : pageCanonical,
+      })),
+    });
+  }
+
+  if (route.faqs && route.faqs.length > 0) {
+    graph.push({
+      '@type': 'FAQPage',
+      mainEntity: route.faqs.map((faq) => ({
+        '@type': 'Question',
+        name: faq.question,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: faq.answer,
+        },
+      })),
+    });
+  }
+}
+
+const jsonLdPayload = {
+  '@context': 'https://schema.org',
+  '@graph': graph,
+};
+---
+
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>{route.title}</title>
+<meta name="description" content={route.description} />
+<meta
+  name="robots"
+  content={route.indexable ? 'index, follow, max-image-preview:large' : 'noindex, follow'}
+/>
+{pageCanonical && <link rel="canonical" href={pageCanonical} />}
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content={BRAND_NAME} />
+<meta property="og:title" content={route.title} />
+<meta property="og:description" content={route.description} />
+{pageCanonical && <meta property="og:url" content={pageCanonical} />}
+<meta name="twitter:card" content="summary" />
+<meta name="twitter:title" content={route.title} />
+<meta name="twitter:description" content={route.description} />
+<script is:inline>
+  (function () {
+    try {
+      const stored = localStorage.getItem('fg-theme');
+      const theme =
+        stored === 'dark' || stored === 'light'
+          ? stored
+          : window.matchMedia('(prefers-color-scheme: dark)').matches
+            ? 'dark'
+            : 'light';
+      document.documentElement.dataset.theme = theme;
+    } catch {
+      document.documentElement.dataset.theme = 'light';
+    }
+  })();
+</script>
+{graph.length > 0 && <JsonLd data={jsonLdPayload} />}

@@ -1,0 +1,58 @@
+---
+export interface Props {
+  heading: string;
+  caption?: string;
+  headers: readonly string[];
+  rows: readonly (readonly string[])[];
+  numericCols?: readonly number[];
+  footnote?: string;
+}
+
+const { heading, caption, headers, rows, numericCols = [], footnote } = Astro.props;
+const numSet = new Set(numericCols);
+---
+
+<section class="section-block">
+  <h2>{heading}</h2>
+  {caption && <p class="table-intro">{caption}</p>}
+  <div class="table-wrap">
+    <table class="spec-table">
+      <thead>
+        <tr>
+          {
+            headers.map((head, idx) => (
+              <th scope="col" class={numSet.has(idx) ? 'num' : undefined}>
+                {head}
+              </th>
+            ))
+          }
+        </tr>
+      </thead>
+      <tbody>
+        {
+          rows.map((row) => (
+            <tr>
+              {row.map((cell, idx) => (
+                <td class={numSet.has(idx) ? 'num' : undefined}>{cell}</td>
+              ))}
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+  {footnote && <p class="table-footnote">{footnote}</p>}
+</section>
+
+<style>
+  .table-intro {
+    font-size: 0.95rem;
+    margin-bottom: 0.65rem;
+  }
+
+  .table-footnote {
+    font-size: 0.84rem;
+    color: var(--ink-muted);
+    margin-top: 0.35rem;
+  }
+</style>

@@ -1,0 +1,139 @@
+---
+import Breadcrumbs from '@/components/astro/Breadcrumbs.astro';
+import PageTrustFooter from '@/components/astro/PageTrustFooter.astro';
+import type { BreadcrumbItem } from '@/components/seo/BaseHead.astro';
+import type { RouteMeta } from '@/data/routes.ts';
+import BaseLayout from './BaseLayout.astro';
+
+export interface TocItem {
+  id: string;
+  label: string;
+}
+
+export interface Props {
+  route: RouteMeta;
+  heading: string;
+  lead: string;
+  breadcrumbs: readonly BreadcrumbItem[];
+  toc?: readonly TocItem[];
+}
+
+const { route, heading, lead, breadcrumbs, toc = [] } = Astro.props;
+---
+
+<BaseLayout route={route} breadcrumbs={breadcrumbs}>
+  <section class="reading-hero blueprint-grid">
+    <div class="container">
+      <Breadcrumbs items={breadcrumbs} />
+      <h1>{heading}</h1>
+      <p class="reading-lead">{lead}</p>
+    </div>
+  </section>
+
+  <div class="container reading-shell">
+    <article class="reading-body card reading-card prose-measure">
+      <slot />
+      <PageTrustFooter route={route} />
+    </article>
+
+    {
+      toc.length > 0 && (
+        <aside class="reading-toc no-print" aria-label="On this page">
+          <div class="card toc-card">
+            <p class="toc-title">On This Page</p>
+            <ul>
+              {toc.map((item) => (
+                <li>
+                  <a href={`#${item.id}`}>{item.label}</a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </aside>
+      )
+    }
+  </div>
+</BaseLayout>
+
+<style>
+  .reading-hero {
+    padding-block: 2rem 1.85rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .reading-lead {
+    max-width: 64ch;
+    font-size: 1.06rem;
+    color: var(--ink-2);
+    margin-bottom: 0;
+  }
+
+  .reading-shell {
+    padding-top: 2rem;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.75rem;
+    align-items: start;
+  }
+
+  .reading-card {
+    padding: 1.5rem;
+  }
+
+  @media (min-width: 768px) {
+    .reading-card {
+      padding: 2rem 2.25rem;
+    }
+  }
+
+  @media (min-width: 960px) {
+    .reading-shell {
+      grid-template-columns: minmax(0, 1fr) 250px;
+    }
+
+    .reading-toc {
+      position: sticky;
+      top: 5.2rem;
+    }
+  }
+
+  .toc-card {
+    padding: 1.1rem;
+    background: var(--surface);
+  }
+
+  .toc-title {
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--primary);
+    margin-bottom: 0.65rem;
+  }
+
+  .toc-card ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    font-size: 0.89rem;
+  }
+
+  .toc-card a {
+    display: block;
+    padding: 0.25rem 0.45rem;
+    border-radius: 6px;
+    color: var(--ink-2);
+    text-decoration: none;
+    transition: background 0.16s ease, color 0.16s ease, transform 0.16s ease;
+  }
+
+  .toc-card a:hover {
+    background: var(--primary-50);
+    color: var(--primary);
+    transform: translateX(3px);
+  }
+</style>

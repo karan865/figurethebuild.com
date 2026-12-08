@@ -1,0 +1,17 @@
+---
+import { ADS_ENABLED } from '@/config/site.ts';
+
+export interface Props {
+  slotId: string;
+}
+
+const { slotId } = Astro.props;
+---
+
+{
+  ADS_ENABLED && (
+    <aside class="ad-slot no-print" data-ad-slot={slotId} aria-label="Advertisement">
+      <div class="ad-slot-inner" />
+    </aside>
+  )
+}

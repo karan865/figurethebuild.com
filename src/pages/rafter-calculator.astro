@@ -1,0 +1,105 @@
+---
+import FaqSection from '@/components/astro/FaqSection.astro';
+import ReferenceTable from '@/components/astro/ReferenceTable.astro';
+import WorkedExample from '@/components/astro/WorkedExample.astro';
+import { RafterCalculator } from '@/components/islands/RafterCalculator.tsx';
+import { getToolBySlug } from '@/data/catalog.ts';
+import { getRoute } from '@/data/routes.ts';
+import ToolLayout from '@/layouts/ToolLayout.astro';
+
+const route = getRoute('/rafter-calculator/');
+const tool = getToolBySlug('rafter-calculator')!;
+const breadcrumbs = [
+  { label: 'Home', href: '/' },
+  { label: 'Calculators', href: '/tools/' },
+  { label: 'Rafter Calculator' },
+];
+
+const formulas = [
+  { label: 'Gable Run (Ridge Deducted)', expression: 'Run = (Building Span − Ridge Thickness) ÷ 2' },
+  { label: 'Length Factor', expression: 'Factor = √[1 + (Pitch ÷ 12)²]' },
+  {
+    label: 'Total Cut Length',
+    expression: 'Cut = √(Run² + Rise²) + (Horizontal Overhang × Factor)',
+  },
+  {
+    label: 'Cut Angles (from the rafter edge)',
+    expression: 'Seat Cut = atan(Pitch ÷ 12) · Plumb Cut = 90° − Seat Cut',
+  },
+];
+
+const pitchRows = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12].map((pitch) => {
+  const factor = Math.hypot(1, pitch / 12);
+  const degrees = (Math.atan(pitch / 12) * 180) / Math.PI;
+  return [
+    `${pitch}/12`,
+    `${degrees.toFixed(2)}°`,
+    `${((pitch / 12) * 100).toFixed(1)}%`,
+    factor.toFixed(4),
+    `${(10 * factor).toFixed(2)} ft`,
+  ];
+});
+---
+
+<ToolLayout
+  route={route}
+  heading="Rafter Length Calculator for Gable & Shed Roofs"
+  subtitle="Find gable or shed rafter length from span and pitch, with the ridge-board deduction, eave overhang, plumb and seat cut angles, and the stock length to buy."
+  breadcrumbs={breadcrumbs}
+  methodHeading="How to Calculate Rafter Length"
+  formulas={formulas}
+  sourceIds={['nist-ps20-lumber']}
+  limitations="Geometry and cut-length estimator only. Rafter size, species, grade, spacing, collar ties and birdsmouth depth depend on snow and dead loads and on the rafter span tables in your local building code."
+  relatedSlugs={tool.relatedSlugs}
+>
+  <RafterCalculator slot="calculator" client:load />
+
+  <WorkedExample
+    heading="24 ft Gable Roof at 6/12 With a 1-1/2 in Ridge Board"
+    scenario="24 ft building span, 6/12 pitch, a 2× ridge board (1-1/2 in dressed thickness per NIST PS 20), checked with no overhang and with a 12 in horizontal overhang."
+    steps={[
+      'Deduct the ridge before halving: (24.0 ft − 0.125 ft) ÷ 2 = 11.9375 ft run',
+      'Rise at 6/12: 11.9375 × (6 ÷ 12) = 5.96875 ft',
+      'Rafter length: √(11.9375² + 5.96875²) = 13.3465 ft (13 ft 4-1/8 in) → a 14 ft board',
+      'With a 12 in overhang: 13.3465 + (1.0 × 1.1180) = 14.465 ft → a 16 ft board',
+      'Cut angles from the rafter edge: seat 26.6°, plumb 90° − 26.6° = 63.4°',
+    ]}
+    resultSummary="Rafter 13.35 ft (14 ft stock) without overhang · 14.46 ft (16 ft stock) with a 12 in tail"
+  />
+
+  <ReferenceTable
+    heading="Rafter Length Factor by Roof Pitch"
+    caption="Calculated with this tool’s formulas. Multiply the horizontal run by the length factor to get the rafter length before any overhang."
+    headers={['Roof Pitch', 'Angle', 'Grade', 'Length Factor per ft of Run', 'Rafter Length per 10 ft of Run']}
+    rows={pitchRows}
+    numericCols={[1, 2, 3, 4]}
+    footnote="Angle = atan(rise ÷ 12) × 180 ÷ π. Grade = rise ÷ run × 100."
+  />
+
+  <section class="section-block">
+    <h2>Ridge Deduction &amp; Cut Layout Checks</h2>
+    <ul>
+      <li>
+        <strong>Skipping the ridge deduction makes rafters too long:</strong> a 2× ridge board is
+        1-1/2 in thick when dressed (NIST PS 20), so each rafter loses half of it, 3/4 in of run.
+        Leaving that out adds <code>0.75 in × length factor</code> to every rafter.
+      </li>
+      <li>
+        <strong>Overhang is entered as horizontal projection:</strong> the tool multiplies it by
+        the length factor, so a 12 in overhang at 6/12 adds 12 × 1.118 = 13.4 in of rafter tail.
+      </li>
+      <li>
+        <strong>Know what the cut angles mean:</strong> both are measured between the cut line and
+        the top edge of the rafter. The seat cut equals the roof angle and the plumb cut is
+        90° minus that angle.
+      </li>
+      <li>
+        <strong>Stock length is a minimum:</strong> under NIST PS 20 §5.3.2, 2× lumber is trimmed to
+        no less than its nominal length, so a 14.46 ft cut fits a 16 ft board, while a cut just over
+        16 ft needs the next length up.
+      </li>
+    </ul>
+  </section>
+
+  <FaqSection heading="Rafter Length & Cut Questions" faqs={route.faqs} />
+</ToolLayout>

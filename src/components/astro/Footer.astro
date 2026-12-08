@@ -1,0 +1,199 @@
+---
+import { BRAND_NAME, FOUNDER } from '@/config/site.ts';
+import { TOOL_CATALOG } from '@/data/catalog.ts';
+
+const earthworkAndConcrete = TOOL_CATALOG.slice(0, 6);
+const masonryAndFraming = TOOL_CATALOG.slice(6, 12);
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer no-print">
+  <div class="footer-rainbow" aria-hidden="true"></div>
+  <div class="container footer-grid">
+    <div class="footer-brand">
+      <div class="footer-logo-row">
+        <span class="footer-badge" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 32 32" fill="none">
+            <path d="M7 25V7h18v5H12.5v13H7Z" fill="#FFFFFF" />
+            <rect x="16" y="16" width="9" height="9" rx="2" fill="#FDE68A" />
+          </svg>
+        </span>
+        <span class="footer-title">{BRAND_NAME}</span>
+      </div>
+      <p class="footer-summary">
+        Static browser-based concrete, asphalt, earthwork, masonry, and framing calculators with
+        live unit conversion and cited engineering references.
+      </p>
+      <p class="footer-attr">
+        Built by {FOUNDER.name} · <a href="/editorial-policy/">Verification policy</a>
+      </p>
+    </div>
+
+    <div>
+      <p class="footer-heading">Earthwork &amp; Concrete</p>
+      <ul class="footer-links">
+        {
+          earthworkAndConcrete.map((tool) => (
+            <li>
+              <a href={tool.path}>{tool.name}</a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <div>
+      <p class="footer-heading">Masonry &amp; Framing</p>
+      <ul class="footer-links">
+        {
+          masonryAndFraming.map((tool) => (
+            <li>
+              <a href={tool.path}>{tool.name}</a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <div>
+      <p class="footer-heading">Trust &amp; Policy</p>
+      <ul class="footer-links">
+        <li><a href="/tools/">All 12 Calculators Matrix</a></li>
+        <li><a href="/about/">About &amp; AI Disclosure</a></li>
+        <li><a href="/editorial-policy/">Editorial Policy</a></li>
+        <li><a href="/contact/">Contact &amp; Bug Reports</a></li>
+        <li><a href="/privacy-policy/">Privacy Policy</a></li>
+        <li><a href="/terms/">Terms &amp; Disclaimer</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="container footer-bottom">
+    <span>© {year} {BRAND_NAME}. Preliminary material planning estimates only.</span>
+    <span class="footer-pill">100% client-side · 12 static engines · 0 server uploads</span>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    position: relative;
+    overflow: hidden;
+    margin-top: 4.5rem;
+    background: #14112e;
+    background-image:
+      radial-gradient(500px 260px at 8% 12%, rgba(124, 58, 237, 0.22), transparent 70%),
+      radial-gradient(460px 260px at 92% 88%, rgba(37, 99, 235, 0.18), transparent 70%);
+    color: #cbd5e1;
+    padding-bottom: 1.85rem;
+  }
+
+  .footer-rainbow {
+    height: 4px;
+    width: 100%;
+    background: var(--grad-rainbow);
+    margin-bottom: 2.75rem;
+  }
+
+  .footer-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+
+  @media (min-width: 768px) {
+    .footer-grid {
+      grid-template-columns: 1.35fr 1fr 1fr 1fr;
+    }
+  }
+
+  .footer-logo-row {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    margin-bottom: 0.65rem;
+  }
+
+  .footer-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: var(--grad-brand);
+  }
+
+  .footer-title {
+    font-family: var(--font-heading);
+    font-weight: 800;
+    font-size: 1.08rem;
+    color: #f8fafc;
+  }
+
+  .footer-summary,
+  .footer-attr {
+    color: #a4aec3;
+    font-size: 0.88rem;
+    max-width: 38ch;
+    margin-bottom: 0.7rem;
+  }
+
+  .footer-attr a {
+    color: #c4b5fd;
+  }
+
+  .footer-heading {
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #f8fafc;
+    margin-bottom: 0.8rem;
+  }
+
+  .footer-links {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.48rem;
+    font-size: 0.88rem;
+  }
+
+  .footer-links a {
+    display: inline-block;
+    color: #cbd5e1;
+    text-decoration: none;
+    transition: transform 0.2s var(--ease-spring), color 0.18s ease;
+  }
+
+  .footer-links a:hover {
+    color: #c4b5fd;
+    transform: translateX(4px);
+  }
+
+  .footer-bottom {
+    margin-top: 2.25rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid rgba(148, 163, 184, 0.18);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.82rem;
+    color: #94a3b8;
+  }
+
+  .footer-pill {
+    padding: 0.25rem 0.65rem;
+    border-radius: 999px;
+    background: rgba(139, 92, 246, 0.16);
+    border: 1px solid rgba(167, 139, 250, 0.3);
+    color: #ddd6fe;
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+  }
+</style>

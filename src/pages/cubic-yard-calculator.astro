@@ -1,0 +1,86 @@
+---
+import FaqSection from '@/components/astro/FaqSection.astro';
+import ReferenceTable from '@/components/astro/ReferenceTable.astro';
+import WorkedExample from '@/components/astro/WorkedExample.astro';
+import { CubicYardCalculator } from '@/components/islands/CubicYardCalculator.tsx';
+import { getToolBySlug } from '@/data/catalog.ts';
+import { getRoute } from '@/data/routes.ts';
+import ToolLayout from '@/layouts/ToolLayout.astro';
+
+const route = getRoute('/cubic-yard-calculator/');
+const tool = getToolBySlug('cubic-yard-calculator')!;
+const breadcrumbs = [
+  { label: 'Home', href: '/' },
+  { label: 'Calculators', href: '/tools/' },
+  { label: 'Cubic Yard Calculator' },
+];
+
+const formulas = [
+  { label: 'Rectangular Bed', expression: 'yd³ = Length (ft) × Width (ft) × [Depth (in) ÷ 12] ÷ 27' },
+  { label: 'Tree Ring (Annulus)', expression: 'V = π × (R_outer² − R_inner²) × Depth' },
+  { label: 'Unit Equivalents', expression: '1 yd³ = 27 ft³ = 0.7646 m³ ≈ 201.97 US gal' },
+  { label: 'Bag Count', expression: '2 ft³ bags = ceil(ft³ ÷ 2) · 3 ft³ bags = ceil(ft³ ÷ 3)' },
+];
+
+const AREAS_SQ_FT = [100, 250, 500, 1000];
+const DEPTHS_IN = [2, 3, 4, 6];
+const coverageRows = AREAS_SQ_FT.map((area) => [
+  `${area.toLocaleString('en-US')} ft²`,
+  ...DEPTHS_IN.map((depth) => `${((area * (depth / 12)) / 27).toFixed(2)} yd³`),
+]);
+---
+
+<ToolLayout
+  route={route}
+  heading="Cubic Yard Calculator for Mulch, Soil & Compost"
+  subtitle="Work out cubic yards, cubic feet, cubic meters, US gallons and 2 or 3 cu ft bag counts for rectangular, triangular and tree-ring beds."
+  breadcrumbs={breadcrumbs}
+  methodHeading="Cubic Feet to Cubic Yards: Formulas & Units"
+  formulas={formulas}
+  sourceIds={['nist-hb44-units']}
+  limitations="This calculator gives bulk volume and bag counts for soil, mulch, bark and compost. For concrete bags or slabs use the Concrete Calculator; for materials sold by weight (gravel, sand, fill dirt) use the Stone & Gravel, Sand or Fill Dirt tools."
+  relatedSlugs={tool.relatedSlugs}
+>
+  <CubicYardCalculator slot="calculator" client:load />
+
+  <WorkedExample
+    heading="Tree Ring Mulch Bed & a 1 yd³ Conversion Check"
+    scenario="A round bed 10 ft across with a 2 ft trunk circle left bare, mulched 3 in deep with 0% waste, plus a check of what 1 yd³ equals."
+    steps={[
+      'Outer radius = 5 ft; inner (bare) radius = 1 ft',
+      'Ring area: π × (5² − 1²) = π × 24 = 75.398 ft²',
+      'Volume at 3 in (0.25 ft): 75.398 × 0.25 = 18.850 ft³ = 0.698 yd³ → ceil(18.85 ÷ 2) = 10 two-cu-ft bags',
+      '1 yd³ = 27 ft³ = 0.7646 m³ ≈ 201.97 US gal = 13.5 two-cu-ft or 9 three-cu-ft bags',
+    ]}
+    resultSummary="Tree ring: 0.70 yd³ (10 two-cu-ft bags) · 1 yd³ = 27 ft³ ≈ 201.97 gal"
+  />
+
+  <ReferenceTable
+    heading="Cubic Yards by Bed Area & Depth"
+    caption="Net cubic yards calculated with this tool’s formula, before any settling or waste allowance."
+    headers={['Bed Area', '2 in Deep', '3 in Deep', '4 in Deep', '6 in Deep']}
+    rows={coverageRows}
+    numericCols={[1, 2, 3, 4]}
+    footnote="Unit basis: NIST Handbook 44 Appendix C (27 ft³ = 1 yd³; 1 yd³ = 0.764555 m³; 231 in³ = 1 US gallon). 1 yd³ fills 13.5 two-cu-ft bags or 9 three-cu-ft bags."
+  />
+
+  <section class="section-block">
+    <h2>Avoid Common Yardage Mistakes</h2>
+    <ul>
+      <li>
+        <strong>2 inches is not 0.2 feet:</strong> dividing inches by 10 instead of 12 inflates the
+        order by 20%. Keep the depth unit on inches when you enter 2, 3 or 4 in beds.
+      </li>
+      <li>
+        <strong>Subtract the bare trunk circle:</strong> Tree Ring mode removes the inner circle you
+        leave unmulched, so you do not pay for volume you will not spread.
+      </li>
+      <li>
+        <strong>Bucket check:</strong> 1 yd³ is about 201.97 US gallons, so it fills roughly 40
+        five-gallon buckets. That helps when you move material by hand.
+      </li>
+    </ul>
+  </section>
+
+  <FaqSection heading="Yardage & Mulch Bag Questions" faqs={route.faqs} />
+</ToolLayout>

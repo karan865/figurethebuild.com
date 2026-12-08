@@ -1,0 +1,19 @@
+# Dependencies
+node_modules/
+
+# Astro build output & generated types
+dist/
+.astro/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Testing & coverage
+coverage/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+*.log

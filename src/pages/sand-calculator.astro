@@ -1,0 +1,89 @@
+---
+import FaqSection from '@/components/astro/FaqSection.astro';
+import ReferenceTable from '@/components/astro/ReferenceTable.astro';
+import WorkedExample from '@/components/astro/WorkedExample.astro';
+import { SandCalculator } from '@/components/islands/SandCalculator.tsx';
+import { getToolBySlug } from '@/data/catalog.ts';
+import { getRoute } from '@/data/routes.ts';
+import ToolLayout from '@/layouts/ToolLayout.astro';
+
+const route = getRoute('/sand-calculator/');
+const tool = getToolBySlug('sand-calculator')!;
+const breadcrumbs = [
+  { label: 'Home', href: '/' },
+  { label: 'Calculators', href: '/tools/' },
+  { label: 'Sand Calculator' },
+];
+
+const formulas = [
+  { label: 'Bulk & Bedding Volume', expression: 'yd³ = [Area (ft²) × Depth (in ÷ 12)] ÷ 27' },
+  { label: 'Weight & 50 lb Bags', expression: 'lb = ft³ × Sand Weight (lb/ft³) · Bags = ceil(lb ÷ 50)' },
+  {
+    label: 'Polymeric Joint Sand',
+    expression: '50 lb Bags = ceil([Area (ft²) × (1 + Waste%)] ÷ ft² per bag)',
+  },
+];
+---
+
+<ToolLayout
+  route={route}
+  heading="Sand Calculator: Paver Bedding & Polymeric Sand"
+  subtitle="Switch between bulk or sandbox fill, a 1-inch paver bedding layer and polymeric joint sand to get cubic yards, tons and 50 lb bags."
+  breadcrumbs={breadcrumbs}
+  methodHeading="Sand Volume Formulas & Coverage Sources"
+  formulas={formulas}
+  sourceIds={['quikrete-powerloc-sand', 'quikrete-sand-gravel', 'nist-hb44-units']}
+  limitations="Polymeric sand coverage depends on paver size, joint width and joint depth—check the square feet per bag on the product label. Sand weight presets are editable starting values; use your supplier’s weight per yard for tons and bag counts."
+  relatedSlugs={tool.relatedSlugs}
+>
+  <SandCalculator slot="calculator" client:load />
+
+  <ReferenceTable
+    heading="Sand Weight Presets & Polymeric Sand Coverage"
+    caption="Weight presets are the calculator’s editable starting values; polymeric coverage comes from QUIKRETE’s PowerLoc jointing sand release."
+    headers={['Material', 'Rate Used', 'Per Cubic Yard', 'Basis']}
+    rows={[
+      ['Dry sand', '100 lb/ft³', '2,700 lb · 54 bags (50 lb)', 'Starting value'],
+      ['Damp sand', '105 lb/ft³', '2,835 lb · 57 bags (50 lb)', 'Starting value'],
+      ['Wet sand', '118.5 lb/ft³', '3,200 lb · 64 bags (50 lb)', 'Starting value'],
+      ['Polymeric, regular pavers', '85–95 ft² per 50 lb bag', 'Joint fill only', 'QUIKRETE PowerLoc'],
+      ['Polymeric, tumbled pavers', '50–55 ft² per 50 lb bag', 'Joint fill only', 'QUIKRETE PowerLoc'],
+    ]}
+    numericCols={[1, 2]}
+    footnote="QUIKRETE gives polymeric coverage as a range “depending on joint width”, and PowerLoc is for joints up to 1/2 inch. The calculator defaults to the low end of each range."
+  />
+
+  <WorkedExample
+    heading="1 Cubic Yard of Dry Sand & a 250 ft² Patio Joint Check"
+    scenario="Check 1: a 9 × 3 ft sandbox filled 12 in deep with the dry-sand preset (0% waste). Check 2: a 250 ft² regular-paver patio at 85 ft² per 50 lb bag with 10% waste."
+    steps={[
+      'Sandbox volume: 9 ft × 3 ft × 1 ft = 27.0 ft³ = 1.00 yd³',
+      'Dry sand at 100 lb/ft³: 27 × 100 = 2,700 lb (1.35 tons) = 54 fifty-pound bags',
+      'Polymeric patio with 10% waste: 250 ft² × 1.10 = 275 ft²',
+      'Polymeric bags at 85 ft²/bag: ceil(275 ÷ 85) = 4 fifty-pound bags',
+    ]}
+    resultSummary="1 yd³ dry sand = 2,700 lb (54 bags) · 250 ft² of polymeric joints = 4 bags"
+  />
+
+  <section class="section-block">
+    <h2>Three Sand Mistakes to Avoid Under Pavers</h2>
+    <ul>
+      <li>
+        <strong>Use the sand your paver maker specifies:</strong> QUIKRETE describes its
+        All-Purpose Sand (ASTM C33) as suitable for paver underlayment, while its Play Sand is washed
+        and screened for children’s sandboxes.
+      </li>
+      <li>
+        <strong>Keep polymeric sand out of the bedding layer:</strong> Polymeric binders harden once
+        wetted and belong only in the paver joints, not spread underneath the pavers.
+      </li>
+      <li>
+        <strong>Check truck payload on damp loads:</strong> At the calculator’s damp and wet presets,
+        one cubic yard weighs 2,835 to 3,200 lb—compare that with your vehicle’s payload rating before
+        hauling.
+      </li>
+    </ul>
+  </section>
+
+  <FaqSection heading="Sand & Paver Joint Questions" faqs={route.faqs} />
+</ToolLayout>

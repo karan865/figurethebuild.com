@@ -1,0 +1,135 @@
+---
+import { FOUNDER, OWNER_EMAIL } from '@/config/site.ts';
+import { getRoute } from '@/data/routes.ts';
+import ReadingLayout from '@/layouts/ReadingLayout.astro';
+
+const route = getRoute('/contact/');
+const breadcrumbs = [{ label: 'Home', href: '/' }, { label: 'Contact' }];
+
+const templateText = `Calculator URL: 
+Unit System (US / Metric): 
+Exact Inputs Entered: 
+Result Shown: 
+Expected Result & Reference Source: `;
+---
+
+<ReadingLayout
+  route={route}
+  heading="Contact & Bug Reporting"
+  lead={`Reach ${FOUNDER.name} directly to report formula bugs, source mismatches, or unit conversion issues.`}
+  breadcrumbs={breadcrumbs}
+>
+  <section>
+    <h2>Direct Email</h2>
+    <div class="card card-interactive contact-card" style="--hue: #6d28d9">
+      <p class="contact-line">
+        <strong>Owner inbox:</strong>{' '}
+        <a href={`mailto:${OWNER_EMAIL}`} id="owner-email-link" class="mono">
+          {OWNER_EMAIL}
+        </a>
+      </p>
+      <div class="contact-actions">
+        <button type="button" class="btn-cta" id="copy-email-btn" data-email={OWNER_EMAIL}>
+          Copy Email Address
+        </button>
+        <span id="copy-email-status" class="copy-status" aria-live="polite"></span>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Calculation Issue Checklist</h2>
+    <p>
+      When reporting a wrong number or datasheet change, include the details below so the formula
+      can be reproduced in a unit test and fixed accurately:
+    </p>
+    <div class="card card-interactive template-card" style="--hue: #2563eb">
+      <label for="bug-template" class="template-label">Copyable Bug Report Template</label>
+      <textarea id="bug-template" rows={6} readonly class="mono template-area">{templateText}</textarea>
+      <div class="contact-actions">
+        <button type="button" class="btn-outline" id="copy-template-btn">
+          Copy Checklist Template
+        </button>
+        <span id="copy-template-status" class="copy-status" aria-live="polite"></span>
+      </div>
+    </div>
+  </section>
+</ReadingLayout>
+
+<script is:inline>
+  (function () {
+    const emailBtn = document.getElementById('copy-email-btn');
+    const emailStatus = document.getElementById('copy-email-status');
+    if (emailBtn && emailStatus) {
+      emailBtn.addEventListener('click', function () {
+        const email = emailBtn.getAttribute('data-email') || '';
+        if (!navigator.clipboard || !email) return;
+        navigator.clipboard.writeText(email).then(function () {
+          emailStatus.textContent = 'Copied email';
+          setTimeout(function () {
+            emailStatus.textContent = '';
+          }, 2000);
+        });
+      });
+    }
+
+    const tplBtn = document.getElementById('copy-template-btn');
+    const tplArea = document.getElementById('bug-template');
+    const tplStatus = document.getElementById('copy-template-status');
+    if (tplBtn && tplArea && tplStatus) {
+      tplBtn.addEventListener('click', function () {
+        if (!navigator.clipboard) return;
+        navigator.clipboard.writeText(tplArea.value).then(function () {
+          tplStatus.textContent = 'Copied template';
+          setTimeout(function () {
+            tplStatus.textContent = '';
+          }, 2000);
+        });
+      });
+    }
+  })();
+</script>
+
+<style>
+  .contact-card,
+  .template-card {
+    padding: 1.35rem;
+    margin-block: 0.85rem 1.35rem;
+  }
+
+  .contact-line {
+    margin-bottom: 0.85rem;
+  }
+
+  .contact-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 0.65rem;
+  }
+
+  .copy-status {
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: var(--success);
+  }
+
+  .template-label {
+    display: block;
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: 0.92rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .template-area {
+    width: 100%;
+    padding: 0.85rem;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    background: var(--surface-2);
+    color: var(--ink);
+    font-size: 0.86rem;
+    resize: vertical;
+  }
+</style>

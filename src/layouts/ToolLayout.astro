@@ -1,0 +1,104 @@
+---
+import AdSlot from '@/components/astro/AdSlot.astro';
+import Breadcrumbs from '@/components/astro/Breadcrumbs.astro';
+import MethodAndSources from '@/components/astro/MethodAndSources.astro';
+import PageTrustFooter from '@/components/astro/PageTrustFooter.astro';
+import RelatedTools from '@/components/astro/RelatedTools.astro';
+import type { BreadcrumbItem } from '@/components/seo/BaseHead.astro';
+import { BRAND_NAME, canonicalUrl } from '@/config/site.ts';
+import type { RouteMeta } from '@/data/routes.ts';
+import BaseLayout from './BaseLayout.astro';
+
+export interface Props {
+  route: RouteMeta;
+  heading: string;
+  subtitle: string;
+  breadcrumbs: readonly BreadcrumbItem[];
+  methodHeading: string;
+  formulas: readonly { label: string; expression: string }[];
+  sourceIds: readonly string[];
+  limitations?: string;
+  relatedSlugs: readonly string[];
+}
+
+const {
+  route,
+  heading,
+  subtitle,
+  breadcrumbs,
+  methodHeading,
+  formulas,
+  sourceIds,
+  limitations,
+  relatedSlugs,
+} = Astro.props;
+---
+
+<BaseLayout route={route} breadcrumbs={breadcrumbs}>
+  <div class="tool-top-band blueprint-grid">
+    <div class="container">
+      <div class="print-only-header">
+        <strong>{BRAND_NAME} — {heading}</strong>
+        <span>{canonicalUrl(route.path)} · Updated {route.updated}</span>
+      </div>
+
+      <Breadcrumbs items={breadcrumbs} />
+      <div class="tool-title-block">
+        <h1>{heading}</h1>
+        <p class="tool-subtitle">{subtitle}</p>
+      </div>
+
+      <div data-calc-workspace class="calc-zone-wrap">
+        <slot name="calculator" />
+      </div>
+    </div>
+  </div>
+
+  <div class="container tool-prose-zone">
+    <div class="prose-column">
+      <slot />
+
+      <AdSlot slotId={`${route.path}-mid`} />
+
+      <MethodAndSources
+        heading={methodHeading}
+        formulas={formulas}
+        sourceIds={sourceIds}
+        limitations={limitations}
+      />
+
+      <RelatedTools slugs={relatedSlugs} />
+
+      <PageTrustFooter route={route} />
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .tool-top-band {
+    padding-block: 1.45rem 2.35rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .tool-title-block {
+    max-width: 72ch;
+  }
+
+  .tool-subtitle {
+    font-size: 1.03rem;
+    color: var(--ink-2);
+    margin-bottom: 1.25rem;
+  }
+
+  .calc-zone-wrap {
+    margin-top: 0.75rem;
+  }
+
+  .tool-prose-zone {
+    padding-top: 1.15rem;
+  }
+
+  .prose-column {
+    max-width: 82ch;
+  }
+</style>

@@ -1,0 +1,86 @@
+---
+import { FOUNDER, SOURCE_VERIFICATION_MODE } from '@/config/site.ts';
+import type { RouteMeta } from '@/data/routes.ts';
+
+export interface Props {
+  route: RouteMeta;
+}
+
+const { route } = Astro.props;
+
+const workflowText =
+  SOURCE_VERIFICATION_MODE === 'full-constant-audit'
+    ? `${FOUNDER.name} writes the specification for each calculator. The code, tests, and explanatory text are built with AI tools (Google Gemini via Antigravity, and Claude). Before publication, ${FOUNDER.name} opens every linked source, checks each constant against it, and reads the final page.`
+    : `${FOUNDER.name} writes the specification for each calculator. The code, tests, and explanatory text are written with AI tools (Google Gemini via Antigravity, and Claude). ${FOUNDER.name} reads every page; numbers come from the listed sources.`;
+---
+
+<aside class="trust-footer card no-print" aria-label="Page authorship and update record">
+  <div class="trust-top">
+    <span class="icon-tile trust-icon" aria-hidden="true">
+      <svg width="20" height="20">
+        <use href="/icons/sprite.svg#ui-shield" />
+      </svg>
+    </span>
+    <p class="trust-line">
+      {workflowText} Read our <a href="/editorial-policy/">editorial &amp; verification policy</a>.
+    </p>
+  </div>
+  <div class="trust-meta">
+    <span class="meta-chip">
+      Published: <time datetime={route.published}>{route.published}</time>
+    </span>
+    <span class="meta-chip">
+      Last updated:{' '}
+      <time data-route-updated datetime={route.updated}>
+        {route.updated}
+      </time>
+    </span>
+    {route.updateNote && <span class="meta-chip">Note: {route.updateNote}</span>}
+    <span class="meta-chip">
+      Spotted an error? <a href="/contact/">Report a formula or source issue</a>
+    </span>
+  </div>
+</aside>
+
+<style>
+  .trust-footer {
+    margin-top: 2.25rem;
+    padding: 1.15rem 1.3rem;
+    background: var(--surface-2);
+    font-size: 0.89rem;
+  }
+
+  .trust-top {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.85rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .trust-icon {
+    --hue: #059669;
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+  }
+
+  .trust-line {
+    margin-bottom: 0;
+    color: var(--ink-2);
+  }
+
+  .trust-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    color: var(--ink-muted);
+    font-size: 0.8rem;
+  }
+
+  .meta-chip {
+    padding: 0.22rem 0.6rem;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+  }
+</style>

@@ -1,0 +1,107 @@
+---
+import FaqSection from '@/components/astro/FaqSection.astro';
+import ReferenceTable from '@/components/astro/ReferenceTable.astro';
+import WorkedExample from '@/components/astro/WorkedExample.astro';
+import { RebarCalculator } from '@/components/islands/RebarCalculator.tsx';
+import { getToolBySlug } from '@/data/catalog.ts';
+import { getRoute } from '@/data/routes.ts';
+import { REBAR_SIZES } from '@/lib/engines/rebar-engine.ts';
+import ToolLayout from '@/layouts/ToolLayout.astro';
+
+const route = getRoute('/rebar-calculator/');
+const tool = getToolBySlug('rebar-calculator')!;
+const breadcrumbs = [
+  { label: 'Home', href: '/' },
+  { label: 'Calculators', href: '/tools/' },
+  { label: 'Rebar Calculator' },
+];
+
+const formulas = [
+  {
+    label: 'Grid Bars per Direction (+1 Closing Bar)',
+    expression: 'Bars = floor[(Span − 2 × Edge Cover) ÷ Spacing] + 1',
+  },
+  {
+    label: 'Lap Splice (Editable Multiple)',
+    expression: 'Lap Length = Bar Diameter × Lap Multiple (40d default)',
+  },
+  {
+    label: 'Total Steel Weight',
+    expression: 'Weight = (Net + Splice + Waste Length) × Unit Weight (lb/ft or kg/m)',
+  },
+];
+
+const barRows = REBAR_SIZES.map((bar) => {
+  const isUs = bar.standard === 'astm';
+  const lapIn = 40 * bar.diameterIn;
+  return [
+    isUs ? bar.label.split(' ')[0] : bar.label,
+    isUs ? `${bar.diameterIn.toFixed(3)} in (${bar.diameterMm.toFixed(1)} mm)` : `${bar.diameterMm} mm (${bar.diameterIn.toFixed(3)} in)`,
+    `${bar.weightLbPerFt.toFixed(3)} lb/ft`,
+    `${bar.weightKgPerM.toFixed(3)} kg/m`,
+    isUs ? `${lapIn.toFixed(1)} in` : `${40 * bar.diameterMm} mm`,
+  ];
+});
+---
+
+<ToolLayout
+  route={route}
+  heading="Rebar Grid & Reinforcement Steel Calculator"
+  subtitle="Count slab-mat and footing bars with the +1 closing bar, edge cover and editable lap splices, then get total length, stock bars and steel weight in lb or kg."
+  breadcrumbs={breadcrumbs}
+  methodHeading="How to Calculate Rebar Bars, Laps & Weight"
+  formulas={formulas}
+  sourceIds={['caltrans-rebar-table']}
+  limitations="Estimating tool only. Bar size, spacing, concrete cover, steel grade and lap-splice length come from your structural drawings or a licensed engineer under the local building code."
+  relatedSlugs={tool.relatedSlugs}
+>
+  <RebarCalculator slot="calculator" client:load />
+
+  <WorkedExample
+    heading="10 × 10 ft Slab Mat (+1 Closing Bar) & a 30 ft Splice Check"
+    scenario="10 × 10 ft slab with 3 in edge cover, #4 bars at 12 in on center both ways, 20 ft stock bars, the 40d lap default and 0% waste."
+    steps={[
+      'Bar length each way: 10 ft − (2 × 0.25 ft cover) = 9.50 ft',
+      'Bars each way (+1 closing bar): floor(9.50 ÷ 1.00) + 1 = 10, so 10 + 10 = 20 bars',
+      'Net steel: 20 × 9.50 ft = 190.0 ft (no splices, because 9.50 ft fits inside a 20 ft stock bar)',
+      'Stock bars: ceil(190 ÷ 20) = 10 bars · Weight: 190 × 0.668 lb/ft = 126.9 lb (57.6 kg)',
+      'Longer run check: a 30 ft run with 20 ft stock needs 1 splice per bar; at 40d a #4 lap adds 40 × 0.5 in = 20 in',
+    ]}
+    resultSummary="10 × 10 ft slab: 20 grid bars (190 ft) → 10 stock 20 ft bars · 126.9 lb"
+  />
+
+  <ReferenceTable
+    heading="Rebar Weight per Foot & Meter by Bar Size"
+    caption="US bar weights from Caltrans Bridge Design Details Table 13.1.1 (ASTM standard bars). Metric masses are calculated here from the same steel density, about 7,850 kg/m³."
+    headers={['Bar', 'Nominal Diameter', 'Weight (lb/ft)', 'Mass (kg/m)', '40d Lap (illustration)']}
+    rows={barRows}
+    numericCols={[2, 3, 4]}
+    footnote="The 40d column only shows the arithmetic behind the editable lap default (40 × bar diameter). Required lap length depends on concrete strength, bar size, coating, spacing and splice class, so take it from your drawings or engineer."
+  />
+
+  <section class="section-block">
+    <h2>Rebar Estimating Checks Before You Order</h2>
+    <ul>
+      <li>
+        <strong>Never skip the +1 end bar:</strong> dividing span by spacing without adding 1 leaves
+        one edge of the grid without a bar. The calculator uses
+        <code>floor(span ÷ spacing) + 1</code> in each direction.
+      </li>
+      <li>
+        <strong>Subtract cover on both ends:</strong> enter the edge cover from your drawings; the
+        tool takes it off both ends of every bar so cut lengths stay inside the forms.
+      </li>
+      <li>
+        <strong>Laps only add steel on long runs:</strong> a splice is counted only when a run is
+        longer than one stock bar, so longer stock (for example 40 ft instead of 20 ft) removes the
+        laps on any run that fits inside one bar.
+      </li>
+      <li>
+        <strong>Bar size changes tonnage fast:</strong> per Caltrans Table 13.1.1, #5 bar weighs
+        1.043 lb/ft against 0.668 lb/ft for #4, about 1.56 times as much steel per foot.
+      </li>
+    </ul>
+  </section>
+
+  <FaqSection heading="Rebar Grid & Weight Questions" faqs={route.faqs} />
+</ToolLayout>

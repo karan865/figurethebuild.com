@@ -1,0 +1,105 @@
+---
+import { getToolBySlug, type JobPhaseId, type ToolCatalogEntry } from '@/data/catalog.ts';
+
+export interface Props {
+  heading?: string;
+  slugs: readonly string[];
+}
+
+const { heading = 'Companion Jobsite Calculators', slugs } = Astro.props;
+const tools = slugs
+  .slice(0, 4)
+  .map((s) => getToolBySlug(s))
+  .filter((t): t is ToolCatalogEntry => Boolean(t));
+
+const PHASE_HUES: Record<JobPhaseId, string> = {
+  earthwork: '#059669',
+  'concrete-paving': '#6d28d9',
+  'masonry-steel': '#d97706',
+  'framing-roof': '#2563eb',
+};
+---
+
+{
+  tools.length > 0 && (
+    <section class="section-block related-tools-block no-print">
+      <h2>{heading}</h2>
+      <div class="related-grid">
+        {tools.map((tool) => (
+          <a
+            href={tool.path}
+            class="related-card card card-interactive"
+            style={`--hue: ${PHASE_HUES[tool.phase]}`}
+          >
+            <span class="icon-tile related-icon" aria-hidden="true">
+              <svg width="20" height="20">
+                <use href={`/icons/sprite.svg#${tool.iconId}`} />
+              </svg>
+            </span>
+            <div class="related-body">
+              <span class="related-title">
+                {tool.name}
+                <span class="related-arrow" aria-hidden="true">→</span>
+              </span>
+              <span class="related-scope">{tool.shortScope}</span>
+            </div>
+          </a>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+<style>
+  .related-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.9rem;
+    margin-top: 0.85rem;
+  }
+
+  @media (min-width: 640px) {
+    .related-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .related-card {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    padding: 1.05rem 1.15rem;
+    text-decoration: none;
+  }
+
+  .related-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    min-width: 0;
+  }
+
+  .related-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: 0.98rem;
+    color: var(--ink);
+  }
+
+  .related-arrow {
+    color: var(--primary);
+    transition: transform 0.24s var(--ease-spring);
+  }
+
+  .related-card:hover .related-arrow {
+    transform: translateX(4px);
+  }
+
+  .related-scope {
+    font-size: 0.85rem;
+    color: var(--ink-muted);
+  }
+</style>

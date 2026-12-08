@@ -1,0 +1,90 @@
+---
+import { BRAND_NAME, FOUNDER } from '@/config/site.ts';
+import { getRoute } from '@/data/routes.ts';
+import ReadingLayout from '@/layouts/ReadingLayout.astro';
+
+const route = getRoute('/editorial-policy/');
+const breadcrumbs = [{ label: 'Home', href: '/' }, { label: 'Editorial Policy' }];
+
+const toc = [
+  { id: 'sources', label: 'Source Hierarchy' },
+  { id: 'testing', label: 'Engine & Test Gate' },
+  { id: 'pricing', label: 'Local Cost Policy' },
+  { id: 'updates', label: 'Update Dates Policy' },
+  { id: 'ai-disclosure', label: 'AI Transparency' },
+];
+---
+
+<ReadingLayout
+  route={route}
+  heading="Editorial & Source Verification Policy"
+  lead={`How ${BRAND_NAME} sources material constants, verifies math modules, handles pricing inputs, and maintains honest page dates.`}
+  breadcrumbs={breadcrumbs}
+  toc={toc}
+>
+  <section id="sources">
+    <h2>1. Source Hierarchy</h2>
+    <p>
+      Paywalled standards from ASTM, ACI, BS, or print code books are never cited blindly. Every
+      fixed constant in a calculator either cites a free public document that was opened and
+      logged, or is shown as an editable starting value you can replace:
+    </p>
+    <ul>
+      <li>
+        <strong>Tier 1 — Public Government &amp; Standards Bodies:</strong> NIST Handbook 44 and PS
+        20 lumber standards, FHWA pavement and bridge publications, and state DOT manuals (WSDOT
+        estimating tables and the Caltrans reinforcing bar table).
+      </li>
+      <li>
+        <strong>Tier 2 — Trade Associations &amp; Manufacturer Datasheets:</strong> Brick Industry
+        Association (BIA) Technical Notes, QUIKRETE and Owens Corning published yield sheets, and
+        Asphalt Institute engineering FAQs with explicit check dates.
+      </li>
+      <li>
+        <strong>Excluded:</strong> Competitor widget guesses, unsourced blog averages, or forum
+        rules of thumb. Where no opened source gives a number (for example some soil, sand, stone
+        and millings weights, or shingle accessory coverage), the preset is labelled as an editable
+        starting value and logged for review.
+      </li>
+    </ul>
+  </section>
+
+  <section id="testing">
+    <h2>2. Code &amp; Unit-Test Gate</h2>
+    <p>
+      Each calculator separates pure mathematical formulas (TypeScript engines) from interactive
+      Preact controls. Each engine has automated Vitest checks, and the static build is published
+      only when every check passes.
+    </p>
+  </section>
+
+  <section id="pricing">
+    <h2>3. Zero Unsourced Prices Policy</h2>
+    <p>
+      Material prices, delivery fees, and short-load charges vary dramatically by quarry, batch
+      plant, and region. {BRAND_NAME} never invents regional or national dollar defaults. Cost
+      estimators inside calculators start blank and compute totals strictly from local quotes
+      entered by the user.
+    </p>
+  </section>
+
+  <section id="updates">
+    <h2>4. Update &amp; Correction Policy</h2>
+    <p>
+      Styling adjustments, layout tweaks, or accessibility refactors do not bump a page’s visible
+      update date. The <code>Last updated</code> timestamp and XML sitemap <code>lastmod</code>{' '}
+      change only when formulas, source datasheets, tables, or visible guidance materially change,
+      accompanied by a plain-English update note.
+    </p>
+  </section>
+
+  <section id="ai-disclosure">
+    <h2>5. AI Assistance Disclosure</h2>
+    <p>
+      Calculator specifications are authored by {FOUNDER.name}, while implementation code, unit
+      tests, and prose drafts are written with AI coding tools (Google Gemini via Antigravity, and
+      Claude). Full details and current verification status appear on the{' '}
+      <a href="/about/">About page</a>.
+    </p>
+  </section>
+</ReadingLayout>

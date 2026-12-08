@@ -1,0 +1,119 @@
+---
+import FaqSection from '@/components/astro/FaqSection.astro';
+import ReferenceTable from '@/components/astro/ReferenceTable.astro';
+import WorkedExample from '@/components/astro/WorkedExample.astro';
+import { StudCalculator } from '@/components/islands/StudCalculator.tsx';
+import { getToolBySlug } from '@/data/catalog.ts';
+import { getRoute } from '@/data/routes.ts';
+import { PRECUT_STUD_MAP_IN } from '@/lib/engines/stud-engine.ts';
+import ToolLayout from '@/layouts/ToolLayout.astro';
+
+const route = getRoute('/stud-calculator/');
+const tool = getToolBySlug('stud-calculator')!;
+const breadcrumbs = [
+  { label: 'Home', href: '/' },
+  { label: 'Calculators', href: '/tools/' },
+  { label: 'Stud Calculator' },
+];
+
+const formulas = [
+  { label: 'Field Studs per Wall', expression: 'Field = ceil(Wall Length ÷ OC Spacing) + 1' },
+  {
+    label: 'Assembly Extras (tool counting rule)',
+    expression: '+2 per Corner · +2 per T-Junction · +4 (2 King + 2 Jack) per Opening',
+  },
+  {
+    label: 'Whole-Stud Waste Rounding',
+    expression: 'Total = ceil[Subtotal × (100 + Waste%) ÷ 100]',
+  },
+  { label: 'Top & Bottom Plates', expression: 'Plate LF = Wall LF × (Double Top ? 3 : 2)' },
+];
+
+// NIST PS 20: a nominal 2× plate is 1-1/2 in thick when dressed.
+const PLATE_IN = 1.5;
+const toFraction = (inches: number): string => {
+  const whole = Math.floor(inches);
+  const eighths = Math.round((inches - whole) * 8);
+  if (eighths === 0) return `${whole} in`;
+  const gcd = (a: number, b: number): number => (b === 0 ? a : gcd(b, a % b));
+  const g = gcd(eighths, 8);
+  return `${whole}-${eighths / g}/${8 / g} in`;
+};
+const heightRows = (['8ft', '9ft', '10ft'] as const).map((preset) => {
+  const stud = PRECUT_STUD_MAP_IN[preset];
+  return [
+    `${preset.replace('ft', '')} ft wall`,
+    toFraction(stud),
+    toFraction(stud + 3 * PLATE_IN),
+    toFraction(stud + 2 * PLATE_IN),
+  ];
+});
+---
+
+<ToolLayout
+  route={route}
+  heading="Wall Stud & Framing Lumber Calculator"
+  subtitle="Estimate wall studs at 16 in or 24 in on center, plus corner and T-junction studs, king and jack studs, header boards and top and bottom plates."
+  breadcrumbs={breadcrumbs}
+  methodHeading="How to Calculate Wall Studs & Plates"
+  formulas={formulas}
+  sourceIds={['nist-ps20-lumber']}
+  limitations="Stud counts follow this tool’s counting rules for corners, T-junctions and openings; adjust them to your framing plan. Load-bearing walls, stud spacing, header sizes, bracing and fire blocking follow your local building code and drawings."
+  relatedSlugs={tool.relatedSlugs}
+>
+  <StudCalculator slot="calculator" client:load />
+
+  <WorkedExample
+    heading="41 ft Exterior Wall: 50 Studs + 10% Waste = 55"
+    scenario="41 ft wall at 16 in on center with a double top plate, 2 corners, 1 T-junction, 1 door, 2 windows, 16 ft plate stock and 10% waste."
+    steps={[
+      'Field studs: ceil(41 ft ÷ 1.3333 ft) + 1 = 31 + 1 = 32 studs',
+      'Corners (2 × 2 = 4) + T-junction (1 × 2 = 2) + 3 openings (3 × 4 = 12) = 18 extra studs',
+      'Subtotal: 32 + 18 = 50 studs',
+      'Waste in whole studs: ceil(50 × 110 ÷ 100) = 55 studs',
+      'Plates: 3 × 41 ft = 123 LF → ceil(123 ÷ 16) = 8 sixteen-foot boards · Headers: 3 openings × 2 = 6 boards',
+    ]}
+    resultSummary="55 studs (50 + 5 waste) · 8 sixteen-foot plate boards · 6 header boards"
+  />
+
+  <section class="section-block">
+    <h2>How Plates Change Framed Wall Height</h2>
+    <p>
+      Framed wall height is the stud length plus the plates. A nominal 2× plate is 1-1/2 in thick
+      when dressed (NIST PS 20), so a bottom plate and a double top plate add 3 × 1-1/2 = 4-1/2 in.
+      With a 92-5/8 in precut stud that gives 97-1/8 in; with a single top plate it gives 95-5/8 in.
+      Precut lengths differ between suppliers, so check the length on the rack and switch to a
+      custom height if yours is different.
+    </p>
+  </section>
+
+  <ReferenceTable
+    heading="Framed Wall Height by Precut Stud Length"
+    caption="Precut stud lengths used by this tool’s height presets (check your supplier) plus 1-1/2 in dressed plates per NIST PS 20."
+    headers={['Height Preset', 'Precut Stud Length', 'Framed Height, Double Top Plate', 'Framed Height, Single Top Plate']}
+    rows={heightRows}
+    numericCols={[1, 2, 3]}
+    footnote="Dressed stud sections per NIST PS 20 Table 3: 2×4 = 1-1/2 × 3-1/2 in, 2×6 = 1-1/2 × 5-1/2 in."
+  />
+
+  <section class="section-block">
+    <h2>Stud Count Checks Before You Order</h2>
+    <ul>
+      <li>
+        <strong>Enter walls separately:</strong> the +1 end stud applies to each wall, so two 20 ft
+        walls at 16 in on center need 32 field studs while one 40 ft wall needs 31.
+      </li>
+      <li>
+        <strong>Openings are not subtracted:</strong> field studs are counted along the full wall,
+        and studs that would land inside a door or window are left over for cripples above and below
+        it.
+      </li>
+      <li>
+        <strong>Plates are counted by length:</strong> plate boards divide total plate length by
+        your stock length, so very short leftover pieces can still mean one more board on site.
+      </li>
+    </ul>
+  </section>
+
+  <FaqSection heading="Wall Framing & Stud Count Questions" faqs={route.faqs} />
+</ToolLayout>

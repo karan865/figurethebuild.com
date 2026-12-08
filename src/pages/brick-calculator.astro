@@ -1,0 +1,136 @@
+---
+import FaqSection from '@/components/astro/FaqSection.astro';
+import ReferenceTable from '@/components/astro/ReferenceTable.astro';
+import WorkedExample from '@/components/astro/WorkedExample.astro';
+import { BrickCalculator } from '@/components/islands/BrickCalculator.tsx';
+import { getToolBySlug } from '@/data/catalog.ts';
+import { getRoute } from '@/data/routes.ts';
+import ToolLayout from '@/layouts/ToolLayout.astro';
+import { BRICK_SIZES, type BrickSizeId } from '@/lib/engines/brick-engine.ts';
+
+const route = getRoute('/brick-calculator/');
+const tool = getToolBySlug('brick-calculator')!;
+const breadcrumbs = [
+  { label: 'Home', href: '/' },
+  { label: 'Calculators', href: '/tools/' },
+  { label: 'Brick Calculator' },
+];
+
+const formulas = [
+  {
+    label: 'US Bricks per ft²',
+    expression: '144 ÷ [(Brick Length in + Joint in) × (Brick Height in + Joint in)]',
+  },
+  {
+    label: 'UK Metric Bricks per m²',
+    expression: '1,000,000 ÷ [(215 + 10 mm) × (65 + 10 mm)] = 59.26 / m²',
+  },
+  { label: 'Net Brick Count', expression: 'ceil((Wall ft² − Openings ft²) × Bricks/ft² × Wythes)' },
+  {
+    label: 'Mortar Bags (QUIKRETE No. 1102)',
+    expression: '80 lb = ceil(Bricks ÷ 37) · 60 lb = ceil(Bricks ÷ 27.75)',
+  },
+];
+
+// Table rows are computed from the same presets the calculator uses, so the page never drifts from the engine.
+const JOINT_IN = 0.375;
+const bricksPerSqFt = (id: BrickSizeId): number => {
+  const size = BRICK_SIZES[id];
+  return 144 / ((size.lengthIn + JOINT_IN) * (size.heightIn + JOINT_IN));
+};
+// BIA Technical Note 10, Table 4 (brick per 100 ft², no waste).
+const BIA_TABLE_4: Record<string, number> = {
+  modular: 675,
+  standard: 655,
+  'engineer-modular': 563,
+  'closure-modular': 450,
+  norman: 450,
+  roman: 600,
+  utility: 300,
+  queen: 550,
+  king: 455,
+};
+const usRows: ReadonlyArray<readonly [BrickSizeId, string, string]> = [
+  ['modular', 'Modular', '7-5/8 × 2-1/4 × 3-5/8 in'],
+  ['standard', 'Standard', '8 × 2-1/4 × 3-5/8 in'],
+  ['engineer-modular', 'Engineer modular', '7-5/8 × 2-3/4 × 3-5/8 in'],
+  ['closure-modular', 'Closure modular', '7-5/8 × 3-5/8 × 3-5/8 in'],
+  ['norman', 'Norman', '11-5/8 × 2-1/4 × 3-5/8 in'],
+  ['roman', 'Roman', '11-5/8 × 1-5/8 × 3-5/8 in'],
+  ['utility', 'Utility', '11-5/8 × 3-5/8 × 3-5/8 in'],
+  ['queen', 'Queen', '7-5/8 × 2-3/4 × 2-3/4 in'],
+  ['king', 'King', '9-5/8 × 2-5/8 × 2-3/4 in'],
+];
+const ukPerSqM = 1_000_000 / ((215 + 10) * (65 + 10));
+const tableRows = [
+  ...usRows.map(([id, name, size]) => [
+    name,
+    size,
+    `${bricksPerSqFt(id).toFixed(3)} / ft²`,
+    `${BIA_TABLE_4[id]} per 100 ft²`,
+  ]),
+  ['UK metric', '215 × 65 × 102.5 mm', `${ukPerSqM.toFixed(2)} / m² (10 mm joint)`, 'Not covered'],
+];
+---
+
+<ToolLayout
+  route={route}
+  heading="Brick Calculator: Bricks per Wall & Mortar Bags"
+  subtitle="Count bricks for single- or double-wythe walls in 9 US sizes or UK metric brick, subtract door and window openings, and estimate 60 or 80 lb mortar bags."
+  breadcrumbs={breadcrumbs}
+  methodHeading="How Many Bricks per Square Foot: Formula & Sources"
+  formulas={formulas}
+  sourceIds={['bia-tech-note-10', 'quikrete-mortar-1102']}
+  limitations="Structural masonry walls, lintels over openings, expansion joints, and wall ties in double-wythe or veneer construction require masonry engineering and local building code verification. Pallet counts vary by brick plant—enter your supplier’s exact pallet quantity when known."
+  relatedSlugs={tool.relatedSlugs}
+>
+  <BrickCalculator slot="calculator" client:load />
+
+  <ReferenceTable
+    heading="Bricks per Square Foot by Brick Size (3/8-Inch Joint)"
+    caption="This calculator’s count beside BIA Technical Note 10, Table 4. Neither includes waste."
+    headers={['Brick', 'Size (L × H × W)', 'This calculator', 'BIA TN 10, Table 4']}
+    rows={tableRows}
+    numericCols={[2, 3]}
+    footnote="BIA lays modular-family brick on whole-inch coursing (for example 3 courses = 8 in), so its counts for modular, Norman and engineer modular run 1.6–2.3% lower than a 3/8-inch joint applied both ways. Its Queen and King rows use the larger sizes in its range (8 in Queen; 9-3/4 × 2-3/4 in King). Sizes vary by maker—use Custom for your brick."
+  />
+
+  <WorkedExample
+    heading="20 × 8 ft Wall with a Window Cutout"
+    scenario="A 20 × 8 ft single-wythe wall of US modular brick (3/8-inch mortar joint) with one 3 × 4 ft window and 5% waste."
+    steps={[
+      'Gross wall area: 20 ft × 8 ft = 160.0 ft²; deduct the 3 × 4 ft window = 148.0 ft² net',
+      'Modular count @ 3/8" joint: 144 ÷ [(7.625 + 0.375) × (2.25 + 0.375)] = 6.857 bricks/ft²',
+      'Base bricks: ceil(148.0 × 6.857) = 1,015 bricks; +5% waste = 1,066 bricks',
+      'Mortar (QUIKRETE No. 1102): ceil(1,066 ÷ 37) = 29 bags of 80 lb, or ceil(1,066 ÷ 27.75) = 39 bags of 60 lb',
+    ]}
+    resultSummary="1,066 modular bricks · 29 eighty-pound mortar bags (before mortar waste)"
+  />
+
+  <section class="section-block">
+    <h2>Masonry Wall Details Easy to Overlook</h2>
+    <ul>
+      <li>
+        <strong>Order by specified size, not the nominal name:</strong> BIA Technical Note 10 lists
+        the modular brick as 3-5/8 × 2-1/4 × 7-5/8 inches; with a 3/8-inch joint it lays out on an
+        8-inch module. Sizes vary by maker, so check the brick you are buying.
+      </li>
+      <li>
+        <strong>Brick waste is a minimum, not a fixed number:</strong> BIA adds at least 5% to net
+        brick counts and notes that job conditions can call for more. Bonds with full headers need
+        extra brick too—its Table 6 adds 1/2 for English bond and 1/3 for Flemish bond.
+      </li>
+      <li>
+        <strong>Plan mortar waste separately:</strong> QUIKRETE’s 37 bricks per 80 lb bag is an
+        “up to” figure, and BIA recommends adding 15–25% to net mortar quantities. The 60 lb count
+        here is scaled from the 80 lb figure (37 × 60 ÷ 80 = 27.75); the data sheet does not list it.
+      </li>
+      <li>
+        <strong>Double-wythe walls:</strong> Two wythes double the brick and mortar and need
+        corrosion-resistant ties at the spacing your masonry code requires.
+      </li>
+    </ul>
+  </section>
+
+  <FaqSection heading="Brick & Mortar Ordering Questions" faqs={route.faqs} />
+</ToolLayout>
