@@ -62,3 +62,5 @@ All SEO-relevant, architectural, route, formula, source, and deployment configur
 - Resolved and logged 14 public `HTTP 200` primary reference URLs in `src/data/sources.ts` and `docs/REVIEW_LOG.md`.
 - Built exact 19 indexable URLs (`/`, `/tools/`, 12 tools, 5 trust pages), `/404.html` (`noindex, follow`), and `/sitemap.xml` (27.1 KB home, 35–40 KB tool pages).
 - Verified `npm run verify` passes with 0 errors across `astro check`, `tsc`, `eslint`, `vitest`, `check:no-network`, `astro build`, `seo:audit`, and `seo:guard` (Jaccard `/` vs `/tools/` = `0.171`, max tool body unigram Jaccard = `0.190`).
+
+- 2026-12-08: Changed `OWNER_EMAIL` to `khushbookaranyadav123@gmail.com` (owner request).

@@ -2,7 +2,7 @@ export type SourceVerificationMode = 'conservative' | 'full-constant-audit';
 
 export const BRAND_NAME = 'Figure The Build';
 export const SITE_URL = 'https://figurethebuild.com';
-export const OWNER_EMAIL = 'contact@figurethebuild.com';
+export const OWNER_EMAIL = 'khushbookaranyadav123@gmail.com';
 
 export const FOUNDER = {
   name: 'Karan Kumar',

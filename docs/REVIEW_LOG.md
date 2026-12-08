@@ -11,7 +11,7 @@
 |---|---|---|---|
 | `BRAND_NAME` | `Figure The Build` | Configured (`2026-12-08`) | 16 characters — keeps every tool title ≤ 60 characters (`Prefix ≤ 36 — Figure The Build`). Must be ≤ 21 characters (`MUST_DO B10`) |
 | `SITE_URL` | `https://figurethebuild.com` | Configured (`2026-12-08`) | Live domain configured; `robots.txt`, canonical tags, JSON-LD, and `sitemap.xml` are generated from it |
-| `OWNER_EMAIL` | `contact@figurethebuild.com` | Configured (`2026-12-08`) | Ensure email routing/inbox for `contact@figurethebuild.com` is active before deploy |
+| `OWNER_EMAIL` | `khushbookaranyadav123@gmail.com` | Configured (`2026-12-08`) | Ensure email routing/inbox for `khushbookaranyadav123@gmail.com` is active before deploy |
 | `LAUNCH_DATE` | `2026-12-08` | Configured (`2026-12-08`) | Sets published/updated date on all 19 pages and in the sitemap; update if deploy happens on a later date |
 | `FILL_DIRT_SLUG` | `/fill-dirt-calculator/` | Owner decision pending | Constant is not used by any page. Switching to `/dirt-calculator/` needs 4 edits: rename `src/pages/fill-dirt-calculator.astro`, the path in `src/data/routes.ts`, slug/path/`relatedSlugs` in `src/data/catalog.ts`, and `FILL_DIRT_SLUG` |
 | `FOUNDER` | `Karan Kumar` (`Founder & developer`, `Senior software engineer`) | Confirmed (`2026-12-03`) | Matches `05_CLAUDE_REVIEW.md` & `REVIEW_LOG` baseline |
